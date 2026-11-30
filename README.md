@@ -1,4 +1,11 @@
-# Cifra Sync · Estudo 16
+# Cifra Sync · Estudo 17
+
+## Novidades da versão 17
+
+- Nova aba **Braço**: mapa das notas em todas as casas (até a 12ª ou as 22), com Dó Ré Mi ou C D E, ♯ ou ♭, afinação, canhoto e opção de mostrar as tônicas dos acordes da música aberta.
+- **Modo treino** com metrônomo: o app sorteia uma nota e você a encontra em cada corda no tempo (1 a 4 batidas por corda, 6ª→1ª ou 1ª→6ª). Guarda o seu melhor andamento por nota.
+- **Manter a tela ligada** com o app aberto (Menu → Exibição). Usa a Screen Wake Lock do navegador; no app da tela de início do iPhone exige iOS 18.4 ou mais novo.
+
 
 Ambiente pessoal de estudo de guitarra/violão que identifica a faixa em reprodução no Spotify, abre os acordes da biblioteca local e acompanha o tempo da música.
 
@@ -112,7 +119,7 @@ Mantenha o mesmo endereço, Client ID e Redirect URI já configurados. Atualize 
 
 Não apague os dados do site no iPhone: a atualização migra as cifras existentes. O login do Spotify continua apenas no aparelho; não há token nem segredo no repositório.
 
-Abra a versão atualizada e confira **Menu → Cifra Sync · versão 16**. Se ainda aparecer a versão anterior, feche as abas e o app instalado e abra novamente. As versões dos arquivos e do service worker foram atualizadas.
+Abra a versão atualizada e confira **Menu → Cifra Sync · versão 17**. Se ainda aparecer a versão anterior, feche as abas e o app instalado e abra novamente. As versões dos arquivos e do service worker foram atualizadas.
 
 ## Preparar o estudo
 

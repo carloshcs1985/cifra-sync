@@ -102,6 +102,7 @@
     $('#lyrics-view').hidden = mode !== 'lyrics'; $('#chords-view').hidden = mode !== 'chords';
     $('#together-view').hidden = mode !== 'together';
     $('#tabs-view').hidden = mode !== 'tabs';
+    $('#fretmap-view').hidden = mode !== 'fretmap'; window.CifraFretmap?.activate(mode==='fretmap');
     window.CifraSongsterr?.activate(mode==='tabs');if(mode==='tabs')window.CifraTabs.refresh();
     $('#scroller').scrollTop = 0; ctx.resetScroll();
     if (mode === 'chords') diagrams();
@@ -219,6 +220,7 @@
     window.CifraSongsterr?.init({...ctx,lyricInfo:()=>({lyrics,status,id:currentId})});
     window.CifraTabs.init({...ctx,mode:()=>mode==='tabs'&&window.CifraSongsterr?.source()==='songsterr'?'songsterr':mode,instrumentChanged:()=>{window.CifraSongsterr?.refresh();renderChordbar();if(mode==='chords')diagrams();if(!$('#chord-modal').hidden){selectedPosition=0;drawChord();}window.CifraTogether.render(lyrics,status);}});
     window.CifraTogether.init({...ctx,shapes:shapeData,svg:shapeSvg,openChord});
+    window.CifraFretmap?.init(ctx);
     document.querySelectorAll('[data-study-mode]').forEach(b => b.onclick=()=>{setMode(b.dataset.studyMode);$('#ov-menu').hidden=true;});
     $('#chords-view').onclick=e=>{const b=e.target.closest('[data-chord]');if(b)openChord(b.dataset.chord);};
     $('#chordbar').onclick=e=>{const b=e.target.closest('[data-chord]');if(b)openChord(b.dataset.chord);};
@@ -236,7 +238,7 @@
     setMode('together');
   }
   function clear() { window.CifraSongsterr?.clear();++requestId;controller?.abort();lyrics=null;lyricAt=-1;window.CifraTogether.clear();window.CifraTabs.clear();setStatus('Carregando a música…');renderLyrics();updateStrip(0); }
-  function refresh() { if(!ctx)return;window.CifraSongsterr?.refresh();document.documentElement.style.setProperty('--study-scale',ctx.settings().fontScale||1);window.CifraTogether.render(lyrics,status);window.CifraTabs.refresh();renderChordbar();if(mode==='chords')diagrams(); if(mode!=='sheet'){$('#sheet').hidden=true;$('#empty').hidden=true;} }
+  function refresh() { if(!ctx)return;window.CifraSongsterr?.refresh();document.documentElement.style.setProperty('--study-scale',ctx.settings().fontScale||1);window.CifraTogether.render(lyrics,status);window.CifraTabs.refresh();window.CifraFretmap?.refresh();renderChordbar();if(mode==='chords')diagrams(); if(mode!=='sheet'){$('#sheet').hidden=true;$('#empty').hidden=true;} }
   window.CifraStudy={init,frame,refresh,clear,loadLyrics,importLrc,focusChords,mode:()=>mode,setMode,playback:ms=>window.CifraTogether.playback(ms)};
 })();
 
