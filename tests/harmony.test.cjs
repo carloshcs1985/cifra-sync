@@ -1,0 +1,7 @@
+const test=require('node:test'),assert=require('node:assert/strict');
+const H=require('../harmony-core.js'),C=require('../core.js');
+test('major field of G in triads and sevenths',()=>{assert.deepEqual(H.field(7,false).map(c=>c.text),['G','Am','Bm','C','D','Em','F#º']);assert.deepEqual(H.field(7,true).map(c=>c.text),['G7M','Am7','Bm7','C7M','D7','Em7','F#m7(b5)']);});
+test('functions follow repouso/preparação/tensão',()=>{assert.deepEqual(H.field(0).map(c=>c.fn),['repouso','preparacao','repouso','preparacao','tensao','repouso','tensao']);});
+test('wheel highlights IV-I-V, ii-vi-iii and vii for C',()=>{const h=H.wheelHighlight(0),w=H.wheel();const pick=(ring,txt)=>Object.keys(h[ring]).map(i=>w[i][txt]).sort();assert.deepEqual(pick('major','majorText'),['C','F','G']);assert.deepEqual(pick('minor','minorText'),['Am','Dm','Em']);assert.deepEqual(pick('dim','dimText'),['Bº']);assert.equal(h.relative,9);});
+test('dictionary parses typed chords',()=>{const p=H.parse('d/f#',C);assert.equal(p.root,2);assert.equal(p.bass,6);assert.equal(p.type.id,'maior');assert.equal(H.parse('F#m7(b5)',C).type.id,'m7b5');assert.equal(H.parse('Bbº',C).type.id,'dim');assert.equal(H.parse('xyz',C),null);});
+test('chord notes and roles',()=>{assert.deepEqual(H.notes(2,'7').map(n=>n.role),['T','3','5','7']);assert.deepEqual(H.notes(9,'m7b5').map(n=>n.pc),[9,0,3,7]);assert.equal(H.chordText(6,'m7b5'),'F#m7(b5)');assert.equal(H.chordText(2,'maior',6),'D/F#');});

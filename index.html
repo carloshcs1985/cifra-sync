@@ -13,8 +13,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
-<meta name="app-version" content="19">
-<link rel="stylesheet" href="styles.css?v=19">
+<meta name="app-version" content="20">
+<link rel="stylesheet" href="styles.css?v=20">
 <title>Cifra Sync</title>
 </head>
 <body>
@@ -47,7 +47,25 @@
       <section id="together-view"></section>
       <section id="tabs-view" hidden><div class="tab-source-picker" aria-label="Fonte da tablatura"><button class="pill" data-tab-source="songsterr" aria-pressed="true">Songsterr</button><button class="pill" data-tab-source="local" aria-pressed="false">Meus arquivos / exercícios</button></div><div id="songsterr-host"><p id="songsterr-fallback" class="sub" hidden>O leitor não respondeu. Use Meus arquivos ou <a href="lab/songsterr/" target="_blank" rel="noopener noreferrer">abra o teste separado</a>.</p></div><section id="tabs-local-view" hidden></section></section>
       <section id="fretmap-view" hidden aria-label="Mapa do braço">
-        <div class="seg2 fm-view" id="fm-view"><button data-v="notes">Notas no braço</button><button data-v="caged">CAGED</button></div>
+        <div class="seg2 fm-view" id="fm-view"><button data-v="notes">Notas</button><button data-v="caged">CAGED</button><button data-v="dict">Acordes</button><button data-v="field">Campo harmônico</button></div>
+        <section id="fm-dict" class="hd" aria-label="Dicionário de acordes">
+          <label class="hd-search"><span class="sr-only">Buscar acorde</span><input id="hd-search" type="search" inputmode="text" autocomplete="off" autocapitalize="characters" placeholder="Buscar acorde: D/F#, Bm7, F#m7(b5)…"></label>
+          <p id="hd-msg" class="sub" role="status"></p>
+          <span class="eyebrow">TÔNICA</span><div id="hd-roots" class="fm-chips"></div>
+          <span class="eyebrow">TIPO</span><div id="hd-types" class="hd-types"></div>
+          <div id="hd-card" class="hd-card"></div>
+          <div class="hd-bar"><span id="hd-count" class="eyebrow"></span><button class="pill" id="hd-field">Ver campo harmônico</button></div>
+          <div id="hd-shapes" class="hd-shapes"></div>
+          <p class="sub">Os diagramas seguem o instrumento escolhido acima. Deslize para o lado para ver as outras posições.</p>
+        </section>
+        <section id="fm-field" class="hw" aria-label="Campo harmônico">
+          <h3 id="hw-title"></h3>
+          <div id="hw-wheel" class="hw-wheel"></div>
+          <div class="seg2 hw-kind" id="hw-kind"><button data-v="3">Tríades</button><button data-v="7">Com 7ª</button></div>
+          <div class="hw-legend"><span class="fn-repouso">● Repouso</span><span class="fn-preparacao">● Preparação</span><span class="fn-tensao">● Tensão</span></div>
+          <div id="hw-field" class="hw-field"></div>
+          <p id="hw-tip" class="sub"></p>
+        </section>
         <div class="fm-head"><div id="fretmap-title"></div><div id="fretmap-target" aria-live="polite"></div></div>
         <div id="fretmap-chips" class="fm-chips" aria-label="Escolher nota"></div>
         <div class="fm-scroll"><div class="fm-wrap"><div id="fretmap-strings" class="fm-strings"></div><div id="fretmap-board" class="fm-board"></div></div></div>
@@ -317,21 +335,23 @@
 <input type="file" id="import-songs" accept=".tab,.txt,.cho,.chopro,.chordpro,.crd,.pro,.json,.jsonl,.gz,.zip,.lrc,text/plain" multiple hidden>
 <div id="toast" role="status" aria-live="polite"></div>
 
-<script src="core.js?v=19"></script>
-<script src="study-core.js?v=19"></script>
-<script src="playalong-core.js?v=19"></script>
-<script src="tabs-core.js?v=19"></script>
-<script src="storage.js?v=19"></script>
-<script src="catalog.js?v=19"></script>
-<script src="chart-source.js?v=19"></script>
-<script src="together.js?v=19"></script>
+<script src="core.js?v=20"></script>
+<script src="study-core.js?v=20"></script>
+<script src="playalong-core.js?v=20"></script>
+<script src="tabs-core.js?v=20"></script>
+<script src="storage.js?v=20"></script>
+<script src="catalog.js?v=20"></script>
+<script src="chart-source.js?v=20"></script>
+<script src="together.js?v=20"></script>
 <script src="vendor/fflate.min.js"></script>
-<script src="tabs.js?v=19"></script>
-<script src="songsterr.js?v=19"></script>
-<script src="fretmap-core.js?v=19"></script>
-<script src="fretmap.js?v=19"></script>
-<script src="study.js?v=19"></script>
-<script src="app.js?v=19"></script>
+<script src="tabs.js?v=20"></script>
+<script src="songsterr.js?v=20"></script>
+<script src="fretmap-core.js?v=20"></script>
+<script src="harmony-core.js?v=20"></script>
+<script src="harmony.js?v=20"></script>
+<script src="fretmap.js?v=20"></script>
+<script src="study.js?v=20"></script>
+<script src="app.js?v=20"></script>
 </body>
 </html>
 

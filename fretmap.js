@@ -65,6 +65,7 @@
     $('#fretmap-view').dataset.view = st.view;
     document.querySelectorAll('#fm-view button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === st.view)));
     if (st.view === 'caged') return renderCaged();
+    if (st.view === 'dict' || st.view === 'field') return window.CifraHarmony?.render(st.view);
     const roots = st.songRoots ? F.songRoots(ctx?.song()?.sheet, ctx?.song()?.transpose, window.CifraCore) : [];
     const training = T.on, step = training ? F.stepAt(Math.max(0, T.beat - 1), st.beats, st.direction, strings()) : null;
     drawBoard((s, f, pc) => {
@@ -291,6 +292,7 @@
     ctx = context;
     st = Object.assign({}, DEFAULTS, ctx.settings().fretmap || {});
     T.best = st.best || {};
+    window.CifraHarmony?.init(ctx, (view) => { if (T.on) stop(); st.view = view; save(); render(); document.querySelector('#fretmap-view')?.scrollIntoView?.({ block: 'start' }); });
     bind(); syncControls(); render();
     const keep = $('#m-keep-awake');
     if (keep) {

@@ -1,4 +1,9 @@
-# Cifra Sync · Estudo 19
+# Cifra Sync · Estudo 20
+
+## Novidades da versão 20
+
+- **Acordes**: dicionário com busca (D/F#, Bm7, F#m7(b5)…), tônica e tipo em botões, notas com função (T, 3, 5, 7…) e todas as posições do instrumento escolhido.
+- **Campo harmônico**: roda do ciclo das quintas que gira para o tom escolhido, com maiores, relativas menores e diminutos; campo em tríades ou com 7ª; cores de repouso, preparação e tensão; toque num acorde para ver como montar.
 
 ## Novidades da versão 19
 
