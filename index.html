@@ -13,8 +13,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
-<meta name="app-version" content="16">
-<link rel="stylesheet" href="styles.css?v=16">
+<meta name="app-version" content="17">
+<link rel="stylesheet" href="styles.css?v=17">
 <title>Cifra Sync</title>
 </head>
 <body>
@@ -34,7 +34,7 @@
   <div id="banner" hidden></div>
 
   <section id="study-bar" aria-label="Área de estudo">
-    <div class="study-tabs"><button data-study-mode="together" aria-pressed="true">Juntos</button><button data-study-mode="sheet" aria-pressed="false">Cifras</button><button data-study-mode="tabs" aria-pressed="false">Tablaturas</button></div>
+    <div class="study-tabs"><button data-study-mode="together" aria-pressed="true">Juntos</button><button data-study-mode="sheet" aria-pressed="false">Cifras</button><button data-study-mode="tabs" aria-pressed="false">Tablaturas</button><button data-study-mode="fretmap" aria-pressed="false">Braço</button></div>
     <label class="instrument-picker" for="study-instrument">Instrumento <select id="study-instrument"><option value="guitarra">Guitarra · 6 cordas</option><option value="violao">Violão · 6 cordas</option><option value="cavaquinho">Cavaquinho · 4 cordas</option></select></label>
     <div id="lyric-strip" hidden><strong id="lyric-current"></strong><span id="lyric-next"></span></div>
   </section>
@@ -46,6 +46,35 @@
       <section id="chords-view" hidden></section>
       <section id="together-view"></section>
       <section id="tabs-view" hidden><div class="tab-source-picker" aria-label="Fonte da tablatura"><button class="pill" data-tab-source="songsterr" aria-pressed="true">Songsterr</button><button class="pill" data-tab-source="local" aria-pressed="false">Meus arquivos / exercícios</button></div><div id="songsterr-host"><p id="songsterr-fallback" class="sub" hidden>O leitor não respondeu. Use Meus arquivos ou <a href="lab/songsterr/" target="_blank" rel="noopener noreferrer">abra o teste separado</a>.</p></div><section id="tabs-local-view" hidden></section></section>
+      <section id="fretmap-view" hidden aria-label="Mapa do braço">
+        <div class="fm-head"><div id="fretmap-title"></div><div id="fretmap-target" aria-live="polite"></div></div>
+        <div id="fretmap-chips" class="fm-chips" aria-label="Escolher nota"></div>
+        <div class="fm-scroll"><div class="fm-wrap"><div id="fretmap-strings" class="fm-strings"></div><div id="fretmap-board" class="fm-board"></div></div></div>
+        <div class="fm-legend"><span><b class="fm-dot focus"></b> nota escolhida</span><span><b class="fm-dot root"></b> tônicas da música</span><span><b class="fm-dot all"></b> outras notas</span></div>
+        <details class="fm-panel" open><summary>Opções do braço</summary>
+          <div class="fm-row"><span>Nomes</span><div class="seg2" id="fm-names"><button data-v="0">C D E</button><button data-v="1">Dó Ré Mi</button></div></div>
+          <div class="fm-row"><span>Acidentes</span><div class="seg2" id="fm-acc"><button data-v="0">♯</button><button data-v="1">♭</button></div></div>
+          <div class="fm-row"><span>Casas</span><div class="seg2" id="fm-frets"><button data-v="12">até a 12ª</button><button data-v="22">todas (22)</button></div></div>
+          <label class="fm-row"><span>Afinação</span><select id="fm-tuning"><option value="padrao">Padrão (E A D G B E)</option><option value="meio">Meio tom abaixo (E♭)</option><option value="dropd">Drop D</option></select></label>
+          <label class="fm-row"><span>Mostrar todas as notas</span><input type="checkbox" id="fm-showAll"></label>
+          <label class="fm-row"><span>Nome dentro da bolinha</span><input type="checkbox" id="fm-nameInDot"></label>
+          <label class="fm-row"><span>Canhoto</span><input type="checkbox" id="fm-lefty"></label>
+          <label class="fm-row" id="fm-songroots-row"><span>Mostrar tônicas dos acordes desta música</span><input type="checkbox" id="fm-songRoots"></label>
+        </details>
+        <section id="fretmap-train" class="fm-panel fm-train">
+          <h4>Modo treino</h4>
+          <p class="sub">O app sorteia uma nota. Encontre-a em cada corda, no tempo do metrônomo. A resposta aparece quando passa para a próxima corda.</p>
+          <div class="fm-row"><span>Andamento</span><div class="fm-bpm"><button class="pill" id="fm-bpm-down">−4</button><input type="range" id="fm-bpm" min="30" max="220" step="1"><button class="pill" id="fm-bpm-up">+4</button><span id="fm-bpm-val" class="num"></span></div></div>
+          <div class="fm-row"><span>Treinar</span><div class="seg2" id="fm-mode"><button data-v="0">Uma nota</button><button data-v="1">Todas as notas</button></div></div>
+          <label class="fm-row"><span>Só notas naturais no sorteio</span><input type="checkbox" id="fm-naturals"></label>
+          <div class="fm-row"><span>Começa na</span><div class="seg2" id="fm-dir"><button data-v="down">6ª → 1ª</button><button data-v="up">1ª → 6ª</button></div></div>
+          <div class="fm-row"><span>Batidas por corda</span><div class="seg2" id="fm-beats"><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button></div></div>
+          <label class="fm-row"><span>Som do metrônomo</span><input type="checkbox" id="fm-sound"></label>
+          <label class="fm-row"><span>Mostrar a resposta</span><input type="checkbox" id="fm-reveal"></label>
+          <div class="fm-go"><button class="btn primary" id="fm-start">Iniciar treino</button><span id="fretmap-beat" class="fm-beat"></span></div>
+          <h4>Seu melhor andamento por nota</h4><div id="fm-best" class="fm-best"></div>
+        </section>
+      </section>
       <div id="empty" hidden></div>
     </main>
     <button id="resume" class="float" hidden>↧ Voltar a acompanhar</button>
@@ -121,6 +150,7 @@
       <label class="item"><span>Ajustar a cifra à largura da tela</span><input type="checkbox" id="m-fit"></label>
       <label class="item"><span>Mostrar barra de acordes durante o estudo</span><input type="checkbox" id="m-diagrams" checked></label>
       <label class="item"><span>Tema claro</span><input type="checkbox" id="m-light"></label>
+      <label class="item"><span>Manter a tela ligada com o app aberto<br><span class="sub">No iPhone: iOS 18.4 ou mais novo</span></span><input type="checkbox" id="m-keep-awake" checked></label>
     </div>
 
     <h4>Spotify</h4>
@@ -273,19 +303,21 @@
 <input type="file" id="import-songs" accept=".tab,.txt,.cho,.chopro,.chordpro,.crd,.pro,.json,.jsonl,.gz,.zip,.lrc,text/plain" multiple hidden>
 <div id="toast" role="status" aria-live="polite"></div>
 
-<script src="core.js?v=16"></script>
-<script src="study-core.js?v=16"></script>
-<script src="playalong-core.js?v=16"></script>
-<script src="tabs-core.js?v=16"></script>
-<script src="storage.js?v=16"></script>
-<script src="catalog.js?v=16"></script>
-<script src="chart-source.js?v=16"></script>
-<script src="together.js?v=16"></script>
+<script src="core.js?v=17"></script>
+<script src="study-core.js?v=17"></script>
+<script src="playalong-core.js?v=17"></script>
+<script src="tabs-core.js?v=17"></script>
+<script src="storage.js?v=17"></script>
+<script src="catalog.js?v=17"></script>
+<script src="chart-source.js?v=17"></script>
+<script src="together.js?v=17"></script>
 <script src="vendor/fflate.min.js"></script>
-<script src="tabs.js?v=16"></script>
-<script src="songsterr.js?v=16"></script>
-<script src="study.js?v=16"></script>
-<script src="app.js?v=16"></script>
+<script src="tabs.js?v=17"></script>
+<script src="songsterr.js?v=17"></script>
+<script src="fretmap-core.js?v=17"></script>
+<script src="fretmap.js?v=17"></script>
+<script src="study.js?v=17"></script>
+<script src="app.js?v=17"></script>
 </body>
 </html>
 
