@@ -125,11 +125,12 @@
 
     if (game === 'explore') {
       const visible = st.cagedShape === 'all' ? list : list.filter((x) => x.shape === st.cagedShape);
-      const map = new Map(); visible.forEach((sh) => sh.notes.forEach((n) => { const k = n.string + '-' + n.fret; if (!map.has(k)) map.set(k, { n, sh }); }));
-      drawBoard((s, f) => { const v = map.get(s + '-' + f); return v ? { cls: `sh sh-${v.sh.shape}${v.n.role === 'T' ? ' tonic' : ''}`, label: label(v.n) } : null; });
+      // a mesma casa pode pertencer a dois desenhos vizinhos: pinta metade de cada cor
+      const map = new Map(); visible.forEach((sh) => sh.notes.forEach((n) => { const k = n.string + '-' + n.fret; if (!map.has(k)) map.set(k, { n, list: [] }); map.get(k).list.push(sh.shape); }));
+      drawBoard((s, f) => { const v = map.get(s + '-' + f); if (!v) return null; const [a, b] = v.list; return { cls: `sh sh-${a}${b ? ' two sh2-' + b : ''}${v.n.role === 'T' ? ' tonic' : ''}`, label: label(v.n) }; });
       const order = list.map((x) => `<b class="sh-${x.shape}">${x.shape}</b> casa ${x.low}${x.low !== x.high ? '–' + x.high : ''}`).join(' · ');
       $('#fretmap-title').innerHTML = `<strong>${chordName(st.cagedRoot, st.cagedQuality)}</strong> <span class="sub">${names.length} desenhos no braço</span>`;
-      $('#fm-cprompt').innerHTML = `<p class="fm-order">${order}</p><p class="sub">Siga a ordem do braço: depois do último desenho a sequência recomeça uma oitava acima. T = tônica · 3 / ♭3 = terça · 5 = quinta.</p>`;
+      $('#fm-cprompt').innerHTML = `<p class="fm-order">${order}</p><p class="sub">Desenhos vizinhos dividem notas: bolinha com duas cores é uma casa que pertence aos dois. Para estudar, toque um desenho por vez (botões C A G E D) e use “Todos” para ver como eles se encaixam. T = tônica · 3 / ♭3 = terça · 5 = quinta.</p>`;
       return;
     }
     if (!G.round || G.round.shape.quality !== st.cagedQuality) newRound();
