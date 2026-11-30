@@ -13,8 +13,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
-<meta name="app-version" content="17">
-<link rel="stylesheet" href="styles.css?v=17">
+<meta name="app-version" content="18">
+<link rel="stylesheet" href="styles.css?v=18">
 <title>Cifra Sync</title>
 </head>
 <body>
@@ -47,10 +47,24 @@
       <section id="together-view"></section>
       <section id="tabs-view" hidden><div class="tab-source-picker" aria-label="Fonte da tablatura"><button class="pill" data-tab-source="songsterr" aria-pressed="true">Songsterr</button><button class="pill" data-tab-source="local" aria-pressed="false">Meus arquivos / exercícios</button></div><div id="songsterr-host"><p id="songsterr-fallback" class="sub" hidden>O leitor não respondeu. Use Meus arquivos ou <a href="lab/songsterr/" target="_blank" rel="noopener noreferrer">abra o teste separado</a>.</p></div><section id="tabs-local-view" hidden></section></section>
       <section id="fretmap-view" hidden aria-label="Mapa do braço">
+        <div class="seg2 fm-view" id="fm-view"><button data-v="notes">Notas no braço</button><button data-v="caged">CAGED</button></div>
         <div class="fm-head"><div id="fretmap-title"></div><div id="fretmap-target" aria-live="polite"></div></div>
         <div id="fretmap-chips" class="fm-chips" aria-label="Escolher nota"></div>
         <div class="fm-scroll"><div class="fm-wrap"><div id="fretmap-strings" class="fm-strings"></div><div id="fretmap-board" class="fm-board"></div></div></div>
         <div class="fm-legend"><span><b class="fm-dot focus"></b> nota escolhida</span><span><b class="fm-dot root"></b> tônicas da música</span><span><b class="fm-dot all"></b> outras notas</span></div>
+        <section id="fm-caged" class="fm-panel fm-caged">
+          <p id="fm-caged-off" class="sub" hidden>O CAGED da apostila é para guitarra e violão na afinação padrão. Troque o instrumento em <b>Instrumento</b>, acima.</p>
+          <div id="fm-caged-body">
+            <div class="fm-row"><span>Acorde</span><div class="seg2" id="fm-cq"><button data-v="maior">Maior</button><button data-v="menor">Menor</button></div></div>
+            <div class="fm-row"><span>Desenho</span><div class="seg2" id="fm-cshape"></div></div>
+            <div class="fm-row"><span>Atividade</span><div class="seg2" id="fm-cgame"><button data-v="explore">Ver</button><button data-v="guess">Qual é o desenho?</button><button data-v="build">Monte o desenho</button></div></div>
+            <div class="fm-row"><span>Dentro da bolinha</span><div class="seg2" id="fm-clabels"><button data-v="role">T 3 5</button><button data-v="note">Nota</button><button data-v="none">Nada</button></div></div>
+            <div id="fm-cplay"><label class="fm-row"><span>Sortear a tônica (todas as 12 notas)</span><input type="checkbox" id="fm-crandom"></label><div id="fm-cscore" class="fm-best"></div></div>
+            <div id="fm-cguess" class="fm-cguess"></div>
+            <div id="fm-cprompt" class="fm-cprompt"></div>
+            <button class="btn primary" id="fm-ccheck" hidden>Conferir</button>
+          </div>
+        </section>
         <details class="fm-panel" open><summary>Opções do braço</summary>
           <div class="fm-row"><span>Nomes</span><div class="seg2" id="fm-names"><button data-v="0">C D E</button><button data-v="1">Dó Ré Mi</button></div></div>
           <div class="fm-row"><span>Acidentes</span><div class="seg2" id="fm-acc"><button data-v="0">♯</button><button data-v="1">♭</button></div></div>
@@ -303,21 +317,21 @@
 <input type="file" id="import-songs" accept=".tab,.txt,.cho,.chopro,.chordpro,.crd,.pro,.json,.jsonl,.gz,.zip,.lrc,text/plain" multiple hidden>
 <div id="toast" role="status" aria-live="polite"></div>
 
-<script src="core.js?v=17"></script>
-<script src="study-core.js?v=17"></script>
-<script src="playalong-core.js?v=17"></script>
-<script src="tabs-core.js?v=17"></script>
-<script src="storage.js?v=17"></script>
-<script src="catalog.js?v=17"></script>
-<script src="chart-source.js?v=17"></script>
-<script src="together.js?v=17"></script>
+<script src="core.js?v=18"></script>
+<script src="study-core.js?v=18"></script>
+<script src="playalong-core.js?v=18"></script>
+<script src="tabs-core.js?v=18"></script>
+<script src="storage.js?v=18"></script>
+<script src="catalog.js?v=18"></script>
+<script src="chart-source.js?v=18"></script>
+<script src="together.js?v=18"></script>
 <script src="vendor/fflate.min.js"></script>
-<script src="tabs.js?v=17"></script>
-<script src="songsterr.js?v=17"></script>
-<script src="fretmap-core.js?v=17"></script>
-<script src="fretmap.js?v=17"></script>
-<script src="study.js?v=17"></script>
-<script src="app.js?v=17"></script>
+<script src="tabs.js?v=18"></script>
+<script src="songsterr.js?v=18"></script>
+<script src="fretmap-core.js?v=18"></script>
+<script src="fretmap.js?v=18"></script>
+<script src="study.js?v=18"></script>
+<script src="app.js?v=18"></script>
 </body>
 </html>
 

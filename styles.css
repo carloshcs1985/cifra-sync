@@ -417,3 +417,22 @@ body[data-study=tabs] .tools .seg[title="Transpor tom"]{display:none;}
 .fm-train.running{border-color:var(--accent);}
 .fm-best{display:flex;flex-wrap:wrap;gap:8px;font-size:13px;} .fm-best span{background:var(--surface2);padding:4px 8px;border-radius:7px;} .fm-best b{color:var(--accent);}
 body[data-study="fretmap"] #chordbar, body[data-study="fretmap"] #lyric-strip{display:none !important;}
+
+/* v18 · instrumento e CAGED */
+.fm-view{align-self:flex-start;justify-content:flex-start;} .fm-view button{padding:7px 14px;font-size:14px;}
+#fretmap-view[data-view="caged"] .fm-legend, #fretmap-view[data-view="caged"] #fretmap-train, #fretmap-view[data-view="notes"] #fm-caged{display:none;}
+#fretmap-view[data-view="caged"] #fm-songroots-row, #fretmap-view[data-view="caged"] label.fm-row:has(#fm-showAll){display:none;}
+.fm-board.four .fm-cell{height:40px;} .fm-board.four + * {} 
+.fm-wrap:has(.fm-board.four) .fm-strings span{height:40px;}
+.fm-cell.tap{cursor:pointer;} .fm-cell.tap:active{background:rgba(245,165,36,.15);}
+.fm-dot.sh{color:#fff;font-size:10px;} .fm-dot.tonic{box-shadow:0 0 0 2px #fff,0 1px 3px rgba(0,0,0,.5);}
+.sh-C{--sh:#ff6b5b;} .sh-A{--sh:#f5a524;} .sh-G{--sh:#4cc38a;} .sh-E{--sh:#5aa9ff;} .sh-D{--sh:#b48cff;}
+.fm-dot.sh[class*="sh-"]{background:var(--sh);} b.sh-C,b.sh-A,b.sh-G,b.sh-E,b.sh-D{color:var(--sh);}
+.fm-dot.mystery{background:#d9d2c3;color:#1d1406;} .fm-dot.pick{background:var(--accent);color:var(--on-accent);}
+.fm-dot.wrong{background:var(--danger);} .fm-dot.missed{background:transparent;color:var(--ok);box-shadow:inset 0 0 0 2px var(--ok);}
+#fm-cshape button[aria-pressed="true"][class*="sh-"]{background:var(--sh);color:#fff;}
+.fm-cguess{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;padding-top:10px;} .fm-cguess:empty{display:none;}
+.fm-cguess .pill{font-size:20px;font-weight:800;padding:12px 0;border:2px solid var(--sh);color:var(--sh);border-radius:12px;}
+.fm-cguess .pill.right{background:var(--sh);color:#fff;} .fm-cguess .pill.wrong{background:var(--danger);border-color:var(--danger);color:#fff;}
+.fm-cprompt{padding-top:8px;} .fm-cprompt p{margin:6px 0;} .fm-cprompt .ok{color:var(--ok);font-weight:650;} .fm-cprompt .bad{color:var(--danger);font-weight:650;}
+.fm-order{font-size:14px;line-height:1.7;} #fm-ccheck{width:100%;margin-top:8px;}

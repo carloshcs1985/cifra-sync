@@ -1,4 +1,4 @@
-/* Cifra Sync — Mapa do braço: código puro (sem DOM), roda no navegador e no Node. */
+/* Cifra Sync — Mapa do braço e CAGED: código puro (sem DOM), roda no navegador e no Node. */
 (function (root, factory) {
   const api = factory();
   if (typeof module === 'object' && module.exports) module.exports = api;
@@ -10,20 +10,35 @@
   const SOLF = { C: 'Dó', D: 'Ré', E: 'Mi', F: 'Fá', G: 'Sol', A: 'Lá', B: 'Si' };
   const NATURAL = [0, 2, 4, 5, 7, 9, 11];
   const ASCII = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
-  // Afinações: lista da 6ª corda (grave) para a 1ª (aguda), em classes de altura.
-  const TUNINGS = {
-    padrao: { name: 'Padrão (E A D G B E)', strings: [4, 9, 2, 7, 11, 4] },
-    meio: { name: 'Meio tom abaixo (E♭)', strings: [3, 8, 1, 6, 10, 3] },
-    dropd: { name: 'Drop D (D A D G B E)', strings: [2, 9, 2, 7, 11, 4] },
+
+  // Afinações por instrumento: lista da corda mais grave para a mais aguda, em classes de altura.
+  const INSTRUMENTS = {
+    guitarra: { name: 'Guitarra', frets: 22, tunings: {
+      padrao: { name: 'Padrão (E A D G B E)', strings: [4, 9, 2, 7, 11, 4] },
+      meio: { name: 'Meio tom abaixo (E♭)', strings: [3, 8, 1, 6, 10, 3] },
+      dropd: { name: 'Drop D (D A D G B E)', strings: [2, 9, 2, 7, 11, 4] } } },
+    violao: { name: 'Violão', frets: 19, tunings: {
+      padrao: { name: 'Padrão (E A D G B E)', strings: [4, 9, 2, 7, 11, 4] },
+      meio: { name: 'Meio tom abaixo (E♭)', strings: [3, 8, 1, 6, 10, 3] },
+      dropd: { name: 'Drop D (D A D G B E)', strings: [2, 9, 2, 7, 11, 4] } } },
+    cavaquinho: { name: 'Cavaquinho', frets: 17, tunings: {
+      padrao: { name: 'Padrão (D G B D)', strings: [2, 7, 11, 2] },
+      natural: { name: 'Natural (D G B E)', strings: [2, 7, 11, 4] } } },
   };
-  const STRING_NAMES = ['Mi', 'Lá', 'Ré', 'Sol', 'Si', 'Mi'];
+  /** Afinação escolhida (ou a padrão) de um instrumento. */
+  function tuningOf(instrument, tuning) {
+    const inst = INSTRUMENTS[instrument] || INSTRUMENTS.guitarra;
+    return (inst.tunings[tuning] || inst.tunings.padrao).strings;
+  }
+  // Compatibilidade com a v17: TUNINGS = afinações da guitarra.
+  const TUNINGS = INSTRUMENTS.guitarra.tunings;
 
   function name(pc, opts) {
     const o = opts || {};
     const raw = (o.flat ? FLAT : SHARP)[((pc % 12) + 12) % 12];
     return o.solfege ? SOLF[raw[0]] + raw.slice(1) : raw;
   }
-  /** Raiz de um acorde em texto ASCII (C#, Bb, ...) → classe de altura. */
+  /** Raiz de um acorde em texto (C#, Bb, ...) → classe de altura. */
   function pcOf(root) {
     const m = /^([A-G])([#b♯♭]?)$/.exec(String(root || ''));
     if (!m) return null;
@@ -32,24 +47,29 @@
     if (m[2] === 'b' || m[2] === '♭') v -= 1;
     return (v + 12) % 12;
   }
-  /** Todas as posições de uma nota. stringIdx 0 = 6ª corda. */
+  /** Lista de cordas: aceita um array de afinação ou o nome de uma afinação da guitarra. */
+  function stringsOf(tuning) { return Array.isArray(tuning) ? tuning : (TUNINGS[tuning] || TUNINGS.padrao).strings; }
+  /** Todas as posições de uma nota. string 0 = corda mais grave. */
   function positions(pc, tuning, frets) {
-    const t = (TUNINGS[tuning] || TUNINGS.padrao).strings, out = [];
-    t.forEach((open, s) => { for (let f = 0; f <= frets; f++) if ((open + f) % 12 === pc) out.push({ string: s, fret: f }); });
+    const out = [];
+    stringsOf(tuning).forEach((open, s) => { for (let f = 0; f <= frets; f++) if ((open + f) % 12 === pc) out.push({ string: s, fret: f }); });
     return out;
   }
-  /** Ordem das cordas no treino. 'down' = 6ª→1ª. */
-  function stringOrder(direction) { return direction === 'up' ? [5, 4, 3, 2, 1, 0] : [0, 1, 2, 3, 4, 5]; }
+  /** Ordem das cordas no treino. 'down' = da mais grave para a mais aguda. */
+  function stringOrder(direction, count) {
+    const n = count || 6, list = [...Array(n).keys()];
+    return direction === 'up' ? list.reverse() : list;
+  }
   /** Próxima nota-alvo, evitando repetir a anterior. rand ∈ [0,1). */
   function nextTarget(prev, naturalsOnly, rand) {
     const pool = (naturalsOnly ? NATURAL : [...Array(12).keys()]).filter((p) => p !== prev);
     return pool[Math.floor((rand == null ? Math.random() : rand) * pool.length) % pool.length];
   }
   /** Passo do treino a partir da batida global (0, 1, 2…). */
-  function stepAt(beat, beatsPerString, direction) {
-    const order = stringOrder(direction), bps = Math.max(1, beatsPerString | 0);
-    const stepIndex = Math.floor(beat / bps), round = Math.floor(stepIndex / 6);
-    return { round, string: order[stepIndex % 6], beatInStep: beat % bps, firstBeat: beat % bps === 0, lastBeat: beat % bps === bps - 1, newRound: beat % (bps * 6) === 0 };
+  function stepAt(beat, beatsPerString, direction, count) {
+    const n = count || 6, order = stringOrder(direction, n), bps = Math.max(1, beatsPerString | 0);
+    const stepIndex = Math.floor(beat / bps), round = Math.floor(stepIndex / n);
+    return { round, string: order[stepIndex % n], beatInStep: beat % bps, firstBeat: beat % bps === 0, lastBeat: beat % bps === bps - 1, newRound: beat % (bps * n) === 0 };
   }
   /** Raízes (classes de altura) dos acordes de uma cifra, na ordem em que aparecem. */
   function songRoots(sheet, transpose, core) {
@@ -74,5 +94,59 @@
     for (let f = 1; f <= frets; f++) w.push(Math.pow(Math.pow(2, -(f - 1) / 12) - Math.pow(2, -f / 12), 0.6) * 10);
     return w;
   }
-  return { SHARP, FLAT, NATURAL, TUNINGS, STRING_NAMES, name, pcOf, positions, stringOrder, nextTarget, stepAt, songRoots, fretWidths };
+
+  /* ---------------- CAGED (guitarra/violão, afinação padrão) ----------------
+     Cada desenho é escrito em relação à casa R da tônica na sua corda-base
+     (6ª = 0, 5ª = 1, 4ª = 2). null = corda não tocada. Ordem: 6ª → 1ª.          */
+  const SHAPES = {
+    maior: {
+      C: { base: 1, frets: [null, 0, -1, -3, -2, -3] },
+      A: { base: 1, frets: [null, 0, 2, 2, 2, 0] },
+      G: { base: 0, frets: [0, -1, -3, -3, -3, 0] },
+      E: { base: 0, frets: [0, 2, 2, 1, 0, 0] },
+      D: { base: 2, frets: [null, null, 0, 2, 3, 2] },
+    },
+    menor: { // a apostila trabalha os desenhos menores de Am, Em e Dm (pág. 24)
+      A: { base: 1, frets: [null, 0, 2, 2, 1, 0] },
+      E: { base: 0, frets: [0, 2, 2, 0, 0, 0] },
+      D: { base: 2, frets: [null, null, 0, 2, 3, 1] },
+    },
+  };
+  const CAGED_ORDER = ['C', 'A', 'G', 'E', 'D'];
+  const STANDARD = [4, 9, 2, 7, 11, 4];
+  function role(interval, quality) {
+    if (interval === 0) return 'T';
+    if (interval === 7) return '5';
+    if (interval === 4) return '3';
+    if (interval === 3) return '♭3';
+    return '?';
+  }
+  /** Os desenhos do CAGED de um acorde, ordenados ao longo do braço. */
+  function cagedShapes(rootPc, quality, maxFret) {
+    const q = SHAPES[quality] ? quality : 'maior', max = maxFret == null ? 22 : maxFret, out = [];
+    for (const shape of CAGED_ORDER) {
+      const def = SHAPES[q][shape]; if (!def) continue;
+      let R = ((rootPc - STANDARD[def.base]) % 12 + 12) % 12;
+      const span = def.frets.filter((x) => x != null);
+      if (R + Math.min(...span) < 0) R += 12;
+      if (R + Math.max(...span) > max && R - 12 + Math.min(...span) >= 0) R -= 12;
+      if (R + Math.max(...span) > max) continue;
+      const notes = [];
+      def.frets.forEach((d, s) => {
+        if (d == null) return;
+        const fret = R + d, pc = (STANDARD[s] + fret) % 12;
+        notes.push({ string: s, fret, pc, role: role((pc - rootPc + 12) % 12, q) });
+      });
+      const frets = notes.map((n) => n.fret);
+      out.push({ shape, quality: q, root: rootPc, rootFret: R, baseString: def.base, notes, low: Math.min(...frets), high: Math.max(...frets) });
+    }
+    return out.sort((a, b) => a.low - b.low || a.high - b.high);
+  }
+  /** Confere uma resposta do jogo "Monte o desenho". picks = ['s-f', ...] */
+  function checkShape(shape, picks) {
+    const want = new Set(shape.notes.map((n) => n.string + '-' + n.fret)), got = new Set(picks);
+    const right = [...got].filter((k) => want.has(k)), wrong = [...got].filter((k) => !want.has(k)), missed = [...want].filter((k) => !got.has(k));
+    return { right, wrong, missed, perfect: !wrong.length && !missed.length };
+  }
+  return { SHARP, FLAT, NATURAL, TUNINGS, INSTRUMENTS, CAGED_ORDER, tuningOf, name, pcOf, positions, stringOrder, nextTarget, stepAt, songRoots, fretWidths, cagedShapes, checkShape };
 });
