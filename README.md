@@ -1,4 +1,10 @@
-# Cifra Sync · Estudo 17
+# Cifra Sync · Estudo 18
+
+## Novidades da versão 18
+
+- A aba **Braço** segue o instrumento escolhido: cavaquinho com 4 cordas (D G B D ou D G B E), violão e guitarra com 6.
+- Novo modo **CAGED** (guitarra/violão): veja os 5 desenhos de qualquer acorde maior (C A G E D) ou menor (Am, Em, Dm, como na apostila da JV), com T/3/5 nas bolinhas, e dois jogos — **Qual é o desenho?** e **Monte o desenho** (toque nas casas e confira), com pontuação e recorde.
+
 
 ## Novidades da versão 17
 
@@ -119,7 +125,7 @@ Mantenha o mesmo endereço, Client ID e Redirect URI já configurados. Atualize 
 
 Não apague os dados do site no iPhone: a atualização migra as cifras existentes. O login do Spotify continua apenas no aparelho; não há token nem segredo no repositório.
 
-Abra a versão atualizada e confira **Menu → Cifra Sync · versão 17**. Se ainda aparecer a versão anterior, feche as abas e o app instalado e abra novamente. As versões dos arquivos e do service worker foram atualizadas.
+Abra a versão atualizada e confira **Menu → Cifra Sync · versão 18**. Se ainda aparecer a versão anterior, feche as abas e o app instalado e abra novamente. As versões dos arquivos e do service worker foram atualizadas.
 
 ## Preparar o estudo
 
