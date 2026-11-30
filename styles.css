@@ -436,3 +436,6 @@ body[data-study="fretmap"] #chordbar, body[data-study="fretmap"] #lyric-strip{di
 .fm-cguess .pill.right{background:var(--sh);color:#fff;} .fm-cguess .pill.wrong{background:var(--danger);border-color:var(--danger);color:#fff;}
 .fm-cprompt{padding-top:8px;} .fm-cprompt p{margin:6px 0;} .fm-cprompt .ok{color:var(--ok);font-weight:650;} .fm-cprompt .bad{color:var(--danger);font-weight:650;}
 .fm-order{font-size:14px;line-height:1.7;} #fm-ccheck{width:100%;margin-top:8px;}
+.sh2-C{--sh2:#ff6b5b;} .sh2-A{--sh2:#f5a524;} .sh2-G{--sh2:#4cc38a;} .sh2-E{--sh2:#5aa9ff;} .sh2-D{--sh2:#b48cff;}
+.fm-dot.sh.two{background:linear-gradient(90deg,var(--sh) 50%,var(--sh2) 50%);}
+#fretmap-view .fm-head{scroll-margin-top:80px;}

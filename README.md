@@ -1,4 +1,8 @@
-# Cifra Sync · Estudo 18
+# Cifra Sync · Estudo 19
+
+## Novidades da versão 19
+
+- CAGED: casas que pertencem a dois desenhos vizinhos aparecem com as duas cores, e a explicação orienta a estudar um desenho por vez.
 
 ## Novidades da versão 18
 
