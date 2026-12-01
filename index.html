@@ -13,8 +13,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
-<meta name="app-version" content="21">
-<link rel="stylesheet" href="styles.css?v=21">
+<meta name="app-version" content="22">
+<link rel="stylesheet" href="styles.css?v=22">
 <title>Cifra Sync</title>
 </head>
 <body>
@@ -34,7 +34,7 @@
   <div id="banner" hidden></div>
 
   <section id="study-bar" aria-label="Área de estudo">
-    <div class="study-tabs"><button data-study-mode="together" aria-pressed="true">Juntos</button><button data-study-mode="sheet" aria-pressed="false">Cifras</button><button data-study-mode="tabs" aria-pressed="false">Tablaturas</button><button data-study-mode="fretmap" aria-pressed="false">Braço</button></div>
+    <div class="study-tabs"><button data-study-mode="together" aria-pressed="true">Juntos</button><button data-study-mode="sheet" aria-pressed="false">Cifras</button><button data-study-mode="tabs" aria-pressed="false">Tablaturas</button><button data-study-mode="fretmap" aria-pressed="false">Braço</button><button data-study-mode="routine" aria-pressed="false">Hoje</button></div>
     <label class="instrument-picker" for="study-instrument">Instrumento <select id="study-instrument"><option value="guitarra">Guitarra · 6 cordas</option><option value="violao">Violão · 6 cordas</option><option value="cavaquinho">Cavaquinho · 4 cordas</option></select></label>
     <div id="lyric-strip" hidden><strong id="lyric-current"></strong><span id="lyric-next"></span></div>
   </section>
@@ -46,6 +46,7 @@
       <section id="chords-view" hidden></section>
       <section id="together-view"></section>
       <section id="tabs-view" hidden><div class="tab-source-picker" aria-label="Fonte da tablatura"><button class="pill" data-tab-source="songsterr" aria-pressed="true">Songsterr</button><button class="pill" data-tab-source="local" aria-pressed="false">Meus arquivos / exercícios</button></div><div id="songsterr-host"><p id="songsterr-fallback" class="sub" hidden>O leitor não respondeu. Use Meus arquivos ou <a href="lab/songsterr/" target="_blank" rel="noopener noreferrer">abra o teste separado</a>.</p></div><section id="tabs-local-view" hidden></section></section>
+      <section id="routine-view" hidden aria-label="Rotina de estudo"></section>
       <section id="fretmap-view" hidden aria-label="Mapa do braço">
         <div class="seg2 fm-view" id="fm-view"><button data-v="notes">Notas</button><button data-v="caged">CAGED</button><button data-v="scales">Escalas</button><button data-v="dict">Acordes</button><button data-v="field">Campo harmônico</button><button data-v="metro">Metrônomo</button></div>
         <section id="mt" class="mt" aria-label="Metrônomo">
@@ -171,6 +172,12 @@
       </div>
       <span id="dur" class="time right">0:00</span>
     </div>
+    <div id="loopbar" class="row loopbar" hidden>
+      <div class="loop-pt"><button class="pill" data-loop-nudge="a:-1000">−1s</button><button class="pill" id="loop-a">Marcar A</button><button class="pill" data-loop-nudge="a:1000">+1s</button></div>
+      <div class="loop-pt"><button class="pill" data-loop-nudge="b:-1000">−1s</button><button class="pill" id="loop-b">Marcar B</button><button class="pill" data-loop-nudge="b:1000">+1s</button></div>
+      <div class="loop-go"><button class="pill" id="loop-on" disabled>Repetir trecho</button><button class="pill" id="loop-clear" aria-label="Limpar trecho">Limpar</button></div>
+      <p id="loop-hint" class="sub"></p>
+    </div>
     <div class="row tools">
       <div class="seg" title="Transpor tom">
         <button id="key-down" aria-label="Baixar meio tom">−</button>
@@ -181,6 +188,7 @@
         <button id="font-down" aria-label="Diminuir letra">A−</button>
         <button id="font-up" aria-label="Aumentar letra">A+</button>
       </div>
+      <button id="btn-loop" class="pill" aria-label="Repetir um trecho (A–B)">A–B</button>
       <button id="btn-rec" class="pill">Ajustar rolagem</button>
     </div>
   </footer>
@@ -365,24 +373,27 @@
 <input type="file" id="import-songs" accept=".tab,.txt,.cho,.chopro,.chordpro,.crd,.pro,.json,.jsonl,.gz,.zip,.lrc,text/plain" multiple hidden>
 <div id="toast" role="status" aria-live="polite"></div>
 
-<script src="core.js?v=21"></script>
-<script src="study-core.js?v=21"></script>
-<script src="playalong-core.js?v=21"></script>
-<script src="tabs-core.js?v=21"></script>
-<script src="storage.js?v=21"></script>
-<script src="catalog.js?v=21"></script>
-<script src="chart-source.js?v=21"></script>
-<script src="together.js?v=21"></script>
+<script src="core.js?v=22"></script>
+<script src="study-core.js?v=22"></script>
+<script src="playalong-core.js?v=22"></script>
+<script src="tabs-core.js?v=22"></script>
+<script src="storage.js?v=22"></script>
+<script src="catalog.js?v=22"></script>
+<script src="chart-source.js?v=22"></script>
+<script src="together.js?v=22"></script>
 <script src="vendor/fflate.min.js"></script>
-<script src="tabs.js?v=21"></script>
-<script src="songsterr.js?v=21"></script>
-<script src="fretmap-core.js?v=21"></script>
-<script src="metronome.js?v=21"></script>
-<script src="harmony-core.js?v=21"></script>
-<script src="harmony.js?v=21"></script>
-<script src="fretmap.js?v=21"></script>
-<script src="study.js?v=21"></script>
-<script src="app.js?v=21"></script>
+<script src="tabs.js?v=22"></script>
+<script src="songsterr.js?v=22"></script>
+<script src="fretmap-core.js?v=22"></script>
+<script src="metronome.js?v=22"></script>
+<script src="harmony-core.js?v=22"></script>
+<script src="harmony.js?v=22"></script>
+<script src="fretmap.js?v=22"></script>
+<script src="loop.js?v=22"></script>
+<script src="routine-core.js?v=22"></script>
+<script src="routine.js?v=22"></script>
+<script src="study.js?v=22"></script>
+<script src="app.js?v=22"></script>
 </body>
 </html>
 

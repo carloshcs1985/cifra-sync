@@ -1,4 +1,9 @@
-# Cifra Sync · Estudo 21
+# Cifra Sync · Estudo 22
+
+## Novidades da versão 22
+
+- **Repetir trecho (A–B)**: botão A–B na barra do player; marque o começo e o fim de um trecho da música do Spotify, ajuste ±1 s e o app volta ao ponto A sozinho, contando as repetições. O trecho aparece na barra de progresso.
+- **Aba Hoje**: a sessão do dia pelo plano da JV (semanas 1–5, aula e páginas), cronômetro por item que marca como feito ao terminar, estudo livre, minutos do dia e da semana e sequência de dias (fim de semana não quebra). Atalhos para o metrônomo e o CAGED.
 
 ## Novidades da versão 21
 
