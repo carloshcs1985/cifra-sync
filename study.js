@@ -220,7 +220,7 @@
     window.CifraSongsterr?.init({...ctx,lyricInfo:()=>({lyrics,status,id:currentId})});
     window.CifraTabs.init({...ctx,mode:()=>mode==='tabs'&&window.CifraSongsterr?.source()==='songsterr'?'songsterr':mode,instrumentChanged:()=>{window.CifraFretmap?.refresh();window.CifraSongsterr?.refresh();renderChordbar();if(mode==='chords')diagrams();if(!$('#chord-modal').hidden){selectedPosition=0;drawChord();}window.CifraTogether.render(lyrics,status);}});
     window.CifraTogether.init({...ctx,shapes:shapeData,svg:shapeSvg,openChord});
-    window.CifraFretmap?.init(ctx);
+    window.CifraFretmap?.init({...ctx,shapes:shapeData,svg:shapeSvg,entry:chordEntry});
     document.querySelectorAll('[data-study-mode]').forEach(b => b.onclick=()=>{setMode(b.dataset.studyMode);$('#ov-menu').hidden=true;});
     $('#chords-view').onclick=e=>{const b=e.target.closest('[data-chord]');if(b)openChord(b.dataset.chord);};
     $('#chordbar').onclick=e=>{const b=e.target.closest('[data-chord]');if(b)openChord(b.dataset.chord);};
