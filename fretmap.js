@@ -5,6 +5,7 @@
   const INLAY = [3, 5, 7, 9, 15, 17, 19, 21];
   const DEFAULTS = { view: 'notes', solfege: false, flat: false, frets: 12, tuning: 'padrao', showAll: false, nameInDot: true, lefty: false, focus: 9,
     bpm: 60, beats: 2, direction: 'down', trainAll: true, naturals: true, sound: true, reveal: true, songRoots: false,
+    scaleRoot: 9, scaleId: 'penta_m', scaleBox: 'all', scaleLabels: 'degree', scaleBpm: 70, scaleSub: 2,
     cagedRoot: 4, cagedQuality: 'maior', cagedShape: 'all', cagedGame: 'explore', cagedRandom: false, cagedLabels: 'role', cagedBest: {} };
   let ctx = null, st = null, active = false;
   const T = { revealed: {}, on: false, beat: 0, target: 9, audio: null, nextTime: 0, timer: 0, queue: [], raf: 0, best: {} };
@@ -66,6 +67,8 @@
     document.querySelectorAll('#fm-view button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === st.view)));
     if (st.view === 'caged') return renderCaged();
     if (st.view === 'dict' || st.view === 'field') return window.CifraHarmony?.render(st.view);
+    if (st.view === 'scales') return renderScales();
+    if (st.view === 'metro') return window.CifraMetronome?.render();
     const roots = st.songRoots ? F.songRoots(ctx?.song()?.sheet, ctx?.song()?.transpose, window.CifraCore) : [];
     const training = T.on, step = training ? F.stepAt(Math.max(0, T.beat - 1), st.beats, st.direction, strings()) : null;
     drawBoard((s, f, pc) => {
@@ -82,7 +85,7 @@
     renderChips();
   }
   function renderChips() {
-    const sel = st.view === 'caged' ? st.cagedRoot : st.focus;
+    const sel = st.view === 'caged' ? st.cagedRoot : st.view === 'scales' ? st.scaleRoot : st.focus;
     $('#fretmap-chips').innerHTML = [...Array(12).keys()].map((pc) => `<button class="fm-chip${pc === sel && !T.on ? ' on' : ''}${F.NATURAL.includes(pc) ? '' : ' acc'}" data-pc="${pc}">${F.name(pc, opts())}</button>`).join('');
   }
 
@@ -168,6 +171,53 @@
     if (G.streak > (st.cagedBest[key] || 0)) { st.cagedBest[key] = G.streak; save(); }
   }
 
+
+  /* ---------- Escalas ---------- */
+  const R = { engine: null, seq: [], i: -1 };
+  function scaleBoxesNow() { return F.scaleBoxes(st.scaleRoot, st.scaleId, tuning(), maxFrets()); }
+  function currentBox() { if (st.scaleBox === 'all') return null; return scaleBoxesNow().find((b) => String(b.number) === String(st.scaleBox)) || null; }
+  function renderScales() {
+    renderChips();
+    const sc = F.SCALES[st.scaleId] || F.SCALES.penta_m, boxes = scaleBoxesNow(), box = currentBox();
+    if (st.scaleBox !== 'all' && !box) st.scaleBox = 'all';
+    $('#fm-sid').value = st.scaleId;
+    $('#fm-sbox').innerHTML = '<button data-v="all">Braço todo</button>' + boxes.slice().sort((a, b) => a.number - b.number).map((b) => `<button data-v="${b.number}">${b.number}</button>`).join('');
+    document.querySelectorAll('#fm-sbox button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === String(st.scaleBox))));
+    document.querySelectorAll('#fm-slabels button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === st.scaleLabels)));
+    document.querySelectorAll('#fm-ssub button').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.v === st.scaleSub)));
+    $('#fm-sbpm').textContent = st.scaleBpm + ' BPM';
+    const notes = box ? box.notes : F.scaleNotes(st.scaleRoot, st.scaleId, tuning(), maxFrets());
+    const map = new Map(notes.map((n) => [n.string + '-' + n.fret, n])), cur = R.i >= 0 ? R.seq[R.i] : null;
+    const lab = (n) => st.scaleLabels === 'degree' ? n.degree : st.scaleLabels === 'note' ? F.name(n.pc, opts()) : '';
+    drawBoard((s, f) => {
+      const n = map.get(s + '-' + f); if (!n) return null;
+      const playing = cur && cur.string === s && cur.fret === f;
+      return { cls: `sc${n.degree === 'T' ? ' tonic' : ''}${n.extra || n.degree === '♭5' && st.scaleId === 'blues' ? ' blue' : ''}${cur ? (playing ? ' play' : ' dim') : ''}`, label: lab(n) };
+    }, cur ? cur.string : null);
+    // leva a rolagem do braço até o desenho escolhido (só quando o desenho muda)
+    const boxKey = box ? st.scaleRoot + st.scaleId + box.number + maxFrets() : '';
+    if (box && boxKey !== R.scrolled) { R.scrolled = boxKey; const col = document.querySelectorAll('#fretmap-board .fm-col')[st.lefty ? maxFrets() - box.high : Math.max(0, box.low - 1)]; const sc2 = document.querySelector('.fm-scroll'); if (col && sc2) sc2.scrollLeft = Math.max(0, col.offsetLeft - 8); }
+    if (!box) R.scrolled = '';
+    $('#fretmap-title').innerHTML = `<strong>${F.name(st.scaleRoot, opts())}</strong> <span class="sub">${sc.name}${box ? ` · desenho ${box.number} (casas ${box.low}–${box.high})` : ''}</span>`;
+    $('#fm-sinfo').innerHTML = `Fórmula: <b>${sc.iv.map((i) => ['T', '♭2', '2', '♭3', '3', '4', '♭5', '5', '♭6', '6', '♭7', '7'][i]).join(' – ')}</b> · notas: ${sc.iv.map((i) => F.name((st.scaleRoot + i) % 12, opts())).join(' ')}`;
+    $('#fm-srun').disabled = !box; $('#fm-srun').textContent = R.engine?.running() ? 'Parar' : box ? 'Tocar junto com o metrônomo' : 'Escolha um desenho (1, 2, 3…) para tocar junto';
+  }
+  function stopRun() { if (R.engine?.running()) R.engine.stop(); R.i = -1; const b = $('#fm-srun'); if (b && st?.view === 'scales') render(); }
+  function startRun() {
+    const box = currentBox(); if (!box) return;
+    R.seq = F.scaleRun(box, tuning()); R.i = -1;
+    R.engine = R.engine || window.CifraMetronome.createEngine(() => ({ bpm: st.scaleBpm, beats: 4, subdiv: st.scaleSub, accent: true, sound: st.sound }), () => { R.i = (R.i + 1) % R.seq.length; render(); });
+    R.engine.start(); render();
+  }
+  function bindScales() {
+    $('#fm-sid').innerHTML = Object.keys(F.SCALES).map((k) => `<option value="${k}">${F.SCALES[k].name}</option>`).join('');
+    $('#fm-sid').onchange = (e) => { st.scaleId = e.target.value; st.scaleBox = 'all'; save(); stopRun(); render(); };
+    const seg = (sel, key, num) => { $(sel).onclick = (e) => { const b = e.target.closest('button[data-v]'); if (!b) return; st[key] = num ? +b.dataset.v : b.dataset.v; save(); if (key !== 'scaleLabels') stopRun(); render(); }; };
+    seg('#fm-sbox', 'scaleBox'); seg('#fm-slabels', 'scaleLabels'); seg('#fm-ssub', 'scaleSub', true);
+    document.querySelectorAll('[data-sbpm]').forEach((b) => { b.onclick = () => { st.scaleBpm = Math.max(30, Math.min(240, st.scaleBpm + +b.dataset.sbpm)); save(); render(); }; });
+    $('#fm-srun').onclick = () => (R.engine?.running() ? stopRun() : startRun());
+  }
+
   /* ---------- metrônomo / treino de notas ---------- */
   function click(time, accent) {
     if (!st.sound) return;
@@ -250,10 +300,12 @@
     if (dir.length === 2) { dir[0].textContent = `${n}ª → 1ª`; dir[1].textContent = `1ª → ${n}ª`; }
   }
   function bind() {
-    document.querySelectorAll('#fm-view button').forEach((b) => { b.onclick = () => { if (T.on) stop(); st.view = b.dataset.v; save(); render(); }; });
+    document.querySelectorAll('#fm-view button').forEach((b) => { b.onclick = () => { if (T.on) stop(); stopRun(); if (b.dataset.v !== 'metro') window.CifraMetronome?.hide(); st.view = b.dataset.v; save(); render(); }; });
+    bindScales();
     $('#fretmap-chips').onclick = (e) => {
       const b = e.target.closest('[data-pc]'); if (!b) return;
       if (st.view === 'caged') { st.cagedRoot = +b.dataset.pc; save(); if (st.cagedGame !== 'explore') newRound(); return render(); }
+      if (st.view === 'scales') { st.scaleRoot = +b.dataset.pc; save(); stopRun(); return render(); }
       st.focus = +b.dataset.pc; save(); if (T.on && !st.trainAll) { T.target = st.focus; announce(); } render();
     };
     $('#fretmap-board').onclick = (e) => {
@@ -293,6 +345,7 @@
     st = Object.assign({}, DEFAULTS, ctx.settings().fretmap || {});
     T.best = st.best || {};
     window.CifraHarmony?.init(ctx, (view) => { if (T.on) stop(); st.view = view; save(); render(); document.querySelector('#fretmap-view')?.scrollIntoView?.({ block: 'start' }); });
+    window.CifraMetronome?.init(ctx);
     bind(); syncControls(); render();
     const keep = $('#m-keep-awake');
     if (keep) {
@@ -301,7 +354,7 @@
     }
     Wake.set(ctx.settings().keepAwake !== false);
   }
-  function activate(on) { active = on; if (!on && T.on) stop(); if (on) { syncControls(); render(); } }
+  function activate(on) { active = on; if (!on) { stopRun(); window.CifraMetronome?.hide(); } if (!on && T.on) stop(); if (on) { syncControls(); render(); } }
   function refresh() { if (!st) return; if (T.on) stop(); G.round = null; syncControls(); if (active) render(); }
   window.CifraFretmap = { init, activate, refresh, wakeSupported: () => Wake.supported() };
 })();

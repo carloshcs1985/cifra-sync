@@ -13,8 +13,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
-<meta name="app-version" content="20">
-<link rel="stylesheet" href="styles.css?v=20">
+<meta name="app-version" content="21">
+<link rel="stylesheet" href="styles.css?v=21">
 <title>Cifra Sync</title>
 </head>
 <body>
@@ -47,7 +47,26 @@
       <section id="together-view"></section>
       <section id="tabs-view" hidden><div class="tab-source-picker" aria-label="Fonte da tablatura"><button class="pill" data-tab-source="songsterr" aria-pressed="true">Songsterr</button><button class="pill" data-tab-source="local" aria-pressed="false">Meus arquivos / exercícios</button></div><div id="songsterr-host"><p id="songsterr-fallback" class="sub" hidden>O leitor não respondeu. Use Meus arquivos ou <a href="lab/songsterr/" target="_blank" rel="noopener noreferrer">abra o teste separado</a>.</p></div><section id="tabs-local-view" hidden></section></section>
       <section id="fretmap-view" hidden aria-label="Mapa do braço">
-        <div class="seg2 fm-view" id="fm-view"><button data-v="notes">Notas</button><button data-v="caged">CAGED</button><button data-v="dict">Acordes</button><button data-v="field">Campo harmônico</button></div>
+        <div class="seg2 fm-view" id="fm-view"><button data-v="notes">Notas</button><button data-v="caged">CAGED</button><button data-v="scales">Escalas</button><button data-v="dict">Acordes</button><button data-v="field">Campo harmônico</button><button data-v="metro">Metrônomo</button></div>
+        <section id="mt" class="mt" aria-label="Metrônomo">
+          <div class="mt-big"><span id="mt-bpm" class="mt-bpm">80</span><span class="sub">BPM · <span id="mt-tempo"></span></span></div>
+          <div id="mt-dots" class="mt-dots"></div>
+          <div class="mt-adj"><button class="pill" data-mt-add="-5">−5</button><button class="pill" data-mt-add="-1">−1</button><input type="range" id="mt-range" min="30" max="260"><button class="pill" data-mt-add="1">+1</button><button class="pill" data-mt-add="5">+5</button></div>
+          <div class="mt-go"><button class="btn primary" id="mt-go">Iniciar</button><button class="btn" id="mt-tap">Tap</button><span id="mt-clock" class="num">0:00</span></div>
+          <div class="fm-panel">
+            <div class="fm-row"><span>Compasso</span><div class="seg2" id="mt-beats"><button data-v="2">2/4</button><button data-v="3">3/4</button><button data-v="4">4/4</button><button data-v="6">6/8</button></div></div>
+            <div class="fm-row"><span>Subdivisão · <span id="mt-subname"></span></span><div class="seg2" id="mt-sub"><button data-v="1">♩</button><button data-v="2">♫</button><button data-v="3">3</button><button data-v="4">♬</button></div></div>
+            <label class="fm-row"><span>Acentuar o 1º tempo</span><input type="checkbox" id="mt-accent"></label>
+            <label class="fm-row"><span>Som</span><input type="checkbox" id="mt-sound"></label>
+            <label class="fm-row"><span>Parar depois de (min, 0 = não parar)</span><input type="number" id="mt-minutes" min="0" max="120" inputmode="numeric"></label>
+            <label class="fm-row"><span>Treinador de velocidade<br><span class="sub">sobe o BPM sozinho</span></span><input type="checkbox" id="mt-trainer"></label>
+            <div id="mt-trainer-opts">
+              <label class="fm-row"><span>Somar (BPM)</span><input type="number" id="mt-step" min="1" max="20" inputmode="numeric"></label>
+              <label class="fm-row"><span>A cada (compassos)</span><input type="number" id="mt-every" min="1" max="32" inputmode="numeric"></label>
+              <label class="fm-row"><span>Até (BPM)</span><input type="number" id="mt-max" min="40" max="260" inputmode="numeric"></label>
+            </div>
+          </div>
+        </section>
         <section id="fm-dict" class="hd" aria-label="Dicionário de acordes">
           <label class="hd-search"><span class="sr-only">Buscar acorde</span><input id="hd-search" type="search" inputmode="text" autocomplete="off" autocapitalize="characters" placeholder="Buscar acorde: D/F#, Bm7, F#m7(b5)…"></label>
           <p id="hd-msg" class="sub" role="status"></p>
@@ -70,6 +89,17 @@
         <div id="fretmap-chips" class="fm-chips" aria-label="Escolher nota"></div>
         <div class="fm-scroll"><div class="fm-wrap"><div id="fretmap-strings" class="fm-strings"></div><div id="fretmap-board" class="fm-board"></div></div></div>
         <div class="fm-legend"><span><b class="fm-dot focus"></b> nota escolhida</span><span><b class="fm-dot root"></b> tônicas da música</span><span><b class="fm-dot all"></b> outras notas</span></div>
+        <section id="fm-scales" class="fm-panel">
+          <label class="fm-row"><span>Escala</span><select id="fm-sid"></select></label>
+          <div class="fm-row"><span>Desenho</span><div class="seg2" id="fm-sbox"></div></div>
+          <div class="fm-row"><span>Dentro da bolinha</span><div class="seg2" id="fm-slabels"><button data-v="degree">Graus</button><button data-v="note">Notas</button><button data-v="none">Nada</button></div></div>
+          <p id="fm-sinfo" class="sub"></p>
+          <h4>Tocar junto</h4>
+          <p class="sub">Escolha um desenho. A bolinha acesa anda no tempo: sobe e desce a escala com a palheta alternada.</p>
+          <div class="fm-row"><span>Andamento</span><div class="fm-bpm"><button class="pill" data-sbpm="-4">−4</button><span id="fm-sbpm" class="num"></span><button class="pill" data-sbpm="4">+4</button></div></div>
+          <div class="fm-row"><span>Notas por clique</span><div class="seg2" id="fm-ssub"><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button></div></div>
+          <button class="btn primary" id="fm-srun">Tocar junto</button>
+        </section>
         <section id="fm-caged" class="fm-panel fm-caged">
           <p id="fm-caged-off" class="sub" hidden>O CAGED da apostila é para guitarra e violão na afinação padrão. Troque o instrumento em <b>Instrumento</b>, acima.</p>
           <div id="fm-caged-body">
@@ -335,23 +365,24 @@
 <input type="file" id="import-songs" accept=".tab,.txt,.cho,.chopro,.chordpro,.crd,.pro,.json,.jsonl,.gz,.zip,.lrc,text/plain" multiple hidden>
 <div id="toast" role="status" aria-live="polite"></div>
 
-<script src="core.js?v=20"></script>
-<script src="study-core.js?v=20"></script>
-<script src="playalong-core.js?v=20"></script>
-<script src="tabs-core.js?v=20"></script>
-<script src="storage.js?v=20"></script>
-<script src="catalog.js?v=20"></script>
-<script src="chart-source.js?v=20"></script>
-<script src="together.js?v=20"></script>
+<script src="core.js?v=21"></script>
+<script src="study-core.js?v=21"></script>
+<script src="playalong-core.js?v=21"></script>
+<script src="tabs-core.js?v=21"></script>
+<script src="storage.js?v=21"></script>
+<script src="catalog.js?v=21"></script>
+<script src="chart-source.js?v=21"></script>
+<script src="together.js?v=21"></script>
 <script src="vendor/fflate.min.js"></script>
-<script src="tabs.js?v=20"></script>
-<script src="songsterr.js?v=20"></script>
-<script src="fretmap-core.js?v=20"></script>
-<script src="harmony-core.js?v=20"></script>
-<script src="harmony.js?v=20"></script>
-<script src="fretmap.js?v=20"></script>
-<script src="study.js?v=20"></script>
-<script src="app.js?v=20"></script>
+<script src="tabs.js?v=21"></script>
+<script src="songsterr.js?v=21"></script>
+<script src="fretmap-core.js?v=21"></script>
+<script src="metronome.js?v=21"></script>
+<script src="harmony-core.js?v=21"></script>
+<script src="harmony.js?v=21"></script>
+<script src="fretmap.js?v=21"></script>
+<script src="study.js?v=21"></script>
+<script src="app.js?v=21"></script>
 </body>
 </html>
 
