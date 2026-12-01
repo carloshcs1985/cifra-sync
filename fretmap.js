@@ -356,5 +356,6 @@
   }
   function activate(on) { active = on; if (!on) { stopRun(); window.CifraMetronome?.hide(); } if (!on && T.on) stop(); if (on) { syncControls(); render(); } }
   function refresh() { if (!st) return; if (T.on) stop(); G.round = null; syncControls(); if (active) render(); }
-  window.CifraFretmap = { init, activate, refresh, wakeSupported: () => Wake.supported() };
+  function show(view) { if (T.on) stop(); st.view = view; save(); render(); }
+  window.CifraFretmap = { init, activate, refresh, show, wakeSupported: () => Wake.supported() };
 })();

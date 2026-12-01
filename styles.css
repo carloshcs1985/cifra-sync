@@ -362,7 +362,7 @@ body.recording .together-line{cursor:crosshair;outline:1px dashed var(--accent);
 
 
 /* Estudo 15: três abas e leitor Songsterr separado da biblioteca local. */
-.study-tabs{grid-template-columns:repeat(4,minmax(0,1fr));}
+.study-tabs{grid-template-columns:repeat(5,minmax(0,1fr));}
 #tabs-view{padding:0;max-width:none;margin:0;}
 #tabs-local-view{padding:16px 16px 65vh;max-width:960px;margin:auto;}
 .tab-source-picker{display:flex;gap:8px;padding:8px 12px;background:var(--bg);font-size:12px;}
@@ -491,3 +491,29 @@ body[data-study="fretmap"] #chordbar, body[data-study="fretmap"] #lyric-strip{di
 .mt.running .mt-bpm{animation:none;}
 #fm-sbox{flex-wrap:wrap;justify-content:flex-end;} #fm-sbox button{min-width:34px;}
 #fm-scales .fm-row:has(#fm-sbox){flex-wrap:wrap;} #fm-scales .fm-row:has(#fm-sbox) .seg2{max-width:100%;}
+
+/* v22 · loop A–B e aba Hoje */
+.study-tabs button{padding-left:2px;padding-right:2px;font-size:clamp(12px,3.4vw,15px);}
+#btn-loop.on{background:var(--accent);color:var(--on-accent);}
+.loopbar{display:grid;grid-template-columns:1fr 1fr;gap:6px;align-items:center;padding-top:6px;}
+.loopbar[hidden]{display:none;} .loop-pt{display:flex;gap:4px;justify-content:center;} .loop-pt .pill{padding:6px 8px;font-size:13px;}
+.loop-go{grid-column:1/-1;display:flex;gap:6px;} .loop-go #loop-on{flex:1;} #loop-on.primary{background:var(--accent);color:var(--on-accent);} #loop-on:disabled{opacity:.5;}
+#loop-hint{grid-column:1/-1;margin:0;text-align:center;font-size:12px;}
+#progress{position:relative;} #loop-mark{position:absolute;top:0;bottom:0;background:rgba(245,165,36,.35);border-left:2px solid var(--accent);border-right:2px solid var(--accent);pointer-events:none;} #loop-mark.on{background:rgba(245,165,36,.55);}
+#routine-view{padding:12px calc(env(safe-area-inset-right) + 12px) 120px calc(env(safe-area-inset-left) + 12px);max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:12px;}
+.rt-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;} .rt-stats div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center;}
+.rt-stats b{display:block;font:800 30px/1 -apple-system,sans-serif;color:var(--accent);font-variant-numeric:tabular-nums;} .rt-stats span{font-size:12px;color:var(--muted);}
+.rt-week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;height:90px;align-items:end;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 10px 6px;}
+.rt-week div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px;} .rt-week i{width:100%;max-width:28px;background:var(--surface2);border-radius:5px 5px 2px 2px;}
+.rt-week .today i{background:var(--accent);} .rt-week small{font-size:10px;color:var(--muted);}
+.rt-plan{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;}
+.rt-plan-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;}
+.rt-item{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);}
+.rt-check{width:30px;height:30px;border-radius:50%;border:2px solid var(--line);font-weight:800;color:var(--on-accent);}
+.rt-item.done .rt-check{background:var(--ok);border-color:var(--ok);} .rt-item.done .rt-body b{text-decoration:line-through;opacity:.7;}
+.rt-body p{margin:2px 0 0;font-size:13px;color:var(--muted);} .rt-link{margin-top:4px;font-size:12px;color:var(--accent);text-decoration:underline;padding:0;}
+.rt-item.running{background:rgba(245,165,36,.08);} .rt-item.running .rt-timer{background:var(--accent);color:var(--on-accent);}
+.rt-timer{min-width:76px;font-variant-numeric:tabular-nums;} .rt-ok{color:var(--ok);font-weight:650;margin:4px 0;}
+.rt-free{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;} .rt-free p{margin:2px 0 0;}
+.rt-cfg summary{cursor:pointer;color:var(--muted);} .rt-cfg input[type=date]{background:var(--surface2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:6px;}
+#dock .row.tools{min-width:0;} #dock .row.tools #btn-rec{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;} #btn-loop{flex:0 0 auto;padding-left:10px;padding-right:10px;}
