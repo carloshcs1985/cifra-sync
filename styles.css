@@ -473,3 +473,21 @@ body[data-study="fretmap"] #chordbar, body[data-study="fretmap"] #lyric-strip{di
 .hw-card small{font-size:11px;opacity:.9;font-weight:700;} .hw-card b{font-size:clamp(11px,3.4vw,16px);white-space:nowrap;}
 #hw-title{margin:0;font-size:20px;} #hw-title .sub{font-size:14px;margin-left:6px;}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);}
+
+/* v21 · escalas e metrônomo */
+#fretmap-view:not([data-view="scales"]) #fm-scales, #fretmap-view:not([data-view="metro"]) #mt{display:none;}
+#fretmap-view[data-view="scales"] :is(.fm-legend,#fretmap-train,#fm-caged), #fretmap-view[data-view="scales"] details.fm-panel label.fm-row:has(#fm-showAll), #fretmap-view[data-view="scales"] #fm-songroots-row{display:none;}
+#fretmap-view[data-view="metro"] :is(.fm-head,#fretmap-chips,.fm-scroll,.fm-legend,details.fm-panel,#fretmap-train,#fm-caged){display:none;}
+.fm-dot.sc{background:#e8e1d3;} .fm-dot.sc.tonic{background:var(--accent);color:var(--on-accent);} .fm-dot.sc.blue{background:#5aa9ff;color:#fff;}
+.fm-dot.sc.dim{opacity:.35;} .fm-dot.sc.play{background:var(--ok);color:#06210f;transform:scale(1.25);opacity:1;}
+#fm-sid{max-width:60%;} #fm-srun{width:100%;margin-top:8px;} #fm-srun:disabled{opacity:.55;}
+.mt{display:flex;flex-direction:column;gap:14px;}
+.mt-big{display:flex;flex-direction:column;align-items:center;} .mt-bpm{font:800 84px/1 -apple-system,sans-serif;font-variant-numeric:tabular-nums;color:var(--accent);}
+.mt-dots{display:flex;justify-content:center;gap:12px;} .mt-dots i{width:20px;height:20px;border-radius:50%;background:var(--surface2);border:2px solid var(--line);}
+.mt-dots i.acc{border-color:var(--accent);} .mt-dots i.on{background:var(--accent);transform:scale(1.15);} .mt-dots i.on:not(.acc){background:var(--text);}
+.mt-adj{display:flex;align-items:center;gap:6px;} .mt-adj input{flex:1;min-width:0;}
+.mt-go{display:flex;align-items:center;gap:10px;} .mt-go .btn.primary{flex:1;font-size:18px;padding:14px;} #mt-clock{min-width:52px;text-align:right;font-variant-numeric:tabular-nums;}
+.mt input[type=number]{width:70px;background:var(--surface2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:6px;text-align:center;}
+.mt.running .mt-bpm{animation:none;}
+#fm-sbox{flex-wrap:wrap;justify-content:flex-end;} #fm-sbox button{min-width:34px;}
+#fm-scales .fm-row:has(#fm-sbox){flex-wrap:wrap;} #fm-scales .fm-row:has(#fm-sbox) .seg2{max-width:100%;}

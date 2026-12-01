@@ -1,4 +1,9 @@
-# Cifra Sync · Estudo 20
+# Cifra Sync · Estudo 21
+
+## Novidades da versão 21
+
+- **Escalas**: pentatônicas, blues, maior, menor natural, modos e menor harmônica em qualquer tom; braço todo ou por desenho (2 notas por corda nas pentatônicas, 3 nas de 7 notas), graus ou notas, e "tocar junto" com o metrônomo subindo e descendo o desenho.
+- **Metrônomo**: compassos 2/4, 3/4, 4/4 e 6/8, subdivisões, acento, tap tempo, cronômetro com parada automática e treinador de velocidade (sobe X BPM a cada N compassos até um limite).
 
 ## Novidades da versão 20
 

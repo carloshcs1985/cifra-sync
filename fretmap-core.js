@@ -148,5 +148,65 @@
     const right = [...got].filter((k) => want.has(k)), wrong = [...got].filter((k) => !want.has(k)), missed = [...want].filter((k) => !got.has(k));
     return { right, wrong, missed, perfect: !wrong.length && !missed.length };
   }
-  return { SHARP, FLAT, NATURAL, TUNINGS, INSTRUMENTS, CAGED_ORDER, tuningOf, name, pcOf, positions, stringOrder, nextTarget, stepAt, songRoots, fretWidths, cagedShapes, checkShape };
+
+  /* ---------------- Escalas ---------------- */
+  const SCALES = {
+    penta_m: { name: 'Pentatônica menor', iv: [0, 3, 5, 7, 10], nps: 2 },
+    penta_M: { name: 'Pentatônica maior', iv: [0, 2, 4, 7, 9], nps: 2 },
+    blues: { name: 'Blues (penta menor + ♭5)', iv: [0, 3, 5, 6, 7, 10], base: 'penta_m' },
+    maior: { name: 'Maior (jônio)', iv: [0, 2, 4, 5, 7, 9, 11], nps: 3 },
+    eolio: { name: 'Menor natural (eólio)', iv: [0, 2, 3, 5, 7, 8, 10], nps: 3 },
+    dorico: { name: 'Dórico', iv: [0, 2, 3, 5, 7, 9, 10], nps: 3 },
+    frigio: { name: 'Frígio', iv: [0, 1, 3, 5, 7, 8, 10], nps: 3 },
+    lidio: { name: 'Lídio', iv: [0, 2, 4, 6, 7, 9, 11], nps: 3 },
+    mixolidio: { name: 'Mixolídio', iv: [0, 2, 4, 5, 7, 9, 10], nps: 3 },
+    locrio: { name: 'Lócrio', iv: [0, 1, 3, 5, 6, 8, 10], nps: 3 },
+    harmonica: { name: 'Menor harmônica', iv: [0, 2, 3, 5, 7, 8, 11], nps: 3 },
+  };
+  const DEGREE = ['T', '♭2', '2', '♭3', '3', '4', '♭5', '5', '♭6', '6', '♭7', '7'];
+  /** Altura (MIDI relativo) das cordas soltas, da mais grave para a mais aguda. */
+  function openMidi(strings) {
+    const out = [36 + strings[0]];
+    for (let i = 1; i < strings.length; i++) { let m = out[i - 1] + 1; while ((m % 12) !== strings[i]) m++; out.push(m); }
+    return out;
+  }
+  /** Todas as notas da escala no braço. */
+  function scaleNotes(rootPc, scaleId, strings, frets) {
+    const sc = SCALES[scaleId] || SCALES.penta_m, out = [];
+    strings.forEach((open, s) => { for (let f = 0; f <= frets; f++) { const pc = (open + f) % 12, iv = (pc - rootPc + 12) % 12; if (sc.iv.includes(iv)) out.push({ string: s, fret: f, pc, degree: DEGREE[iv] }); } });
+    return out;
+  }
+  /** Desenhos (caixas) da escala: 2 notas por corda nas pentatônicas, 3 nas escalas de 7 notas. */
+  function scaleBoxes(rootPc, scaleId, strings, frets) {
+    const sc = SCALES[scaleId] || SCALES.penta_m;
+    if (sc.base) {
+      const extra = sc.iv.filter((i) => !SCALES[sc.base].iv.includes(i));
+      return scaleBoxes(rootPc, sc.base, strings, frets).map((box) => {
+        const notes = box.notes.slice();
+        strings.forEach((open, s) => { for (let f = box.low; f <= box.high; f++) { const pc = (open + f) % 12, iv = (pc - rootPc + 12) % 12; if (extra.includes(iv)) notes.push({ string: s, fret: f, pc, degree: DEGREE[iv], extra: true }); } });
+        return { ...box, notes: sortNotes(notes, strings) };
+      });
+    }
+    const open = openMidi(strings), top = open[open.length - 1] + frets + 1, pitches = [];
+    for (let m = open[0]; m <= top + 24; m++) if (sc.iv.includes(((m % 12) - rootPc + 12) % 12)) pitches.push(m);
+    const boxes = [], seen = new Set();
+    pitches.filter((m) => m - open[0] <= 12).forEach((start) => {
+      let p = pitches.indexOf(start); const notes = [];
+      for (let s = 0; s < strings.length; s++) for (let k = 0; k < sc.nps; k++) { const m = pitches[p++], fret = m - open[s]; notes.push({ string: s, fret, pc: m % 12, degree: DEGREE[((m % 12) - rootPc + 12) % 12], midi: m }); }
+      const fs = notes.map((n) => n.fret);
+      if (Math.min(...fs) < 0 || Math.max(...fs) > frets) return;
+      const key = notes.map((n) => n.string + '-' + n.fret).join(',');
+      if (seen.has(key)) return; seen.add(key);
+      boxes.push({ notes, low: Math.min(...fs), high: Math.max(...fs) });
+    });
+    boxes.sort((a, b) => a.low - b.low || a.high - b.high);
+    // numera os desenhos pela ordem da tônica mais grave (desenho 1 = tônica na corda mais grave, 1º dedo)
+    const list = boxes.slice(0, sc.iv.length), n = list.length;
+    let i0 = list.findIndex((b) => b.notes[0].pc === rootPc); if (i0 < 0) i0 = 0;
+    return list.map((b, i) => ({ ...b, number: ((i - i0 + n) % n) + 1 }));
+  }
+  function sortNotes(notes, strings) { const open = openMidi(strings); return notes.slice().sort((a, b) => (open[a.string] + a.fret) - (open[b.string] + b.fret)); }
+  /** Sequência para tocar junto: sobe e desce o desenho. */
+  function scaleRun(box, strings) { const up = sortNotes(box.notes, strings); return up.concat(up.slice(0, -1).reverse().slice(0, -1)); }
+  return { SCALES, scaleNotes, scaleBoxes, scaleRun, openMidi, SHARP, FLAT, NATURAL, TUNINGS, INSTRUMENTS, CAGED_ORDER, tuningOf, name, pcOf, positions, stringOrder, nextTarget, stepAt, songRoots, fretWidths, cagedShapes, checkShape };
 });
