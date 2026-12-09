@@ -69,6 +69,8 @@
     if (st.view === 'dict' || st.view === 'field') return window.CifraHarmony?.render(st.view);
     if (st.view === 'scales') return renderScales();
     if (st.view === 'metro') return window.CifraMetronome?.render();
+    window.CifraPractice?.render(st.view);
+    if (st.view === 'tuner' || st.view === 'ear') return;
     const roots = st.songRoots ? F.songRoots(ctx?.song()?.sheet, ctx?.song()?.transpose, window.CifraCore) : [];
     const training = T.on, step = training ? F.stepAt(Math.max(0, T.beat - 1), st.beats, st.direction, strings()) : null;
     drawBoard((s, f, pc) => {
@@ -300,7 +302,7 @@
     if (dir.length === 2) { dir[0].textContent = `${n}ª → 1ª`; dir[1].textContent = `1ª → ${n}ª`; }
   }
   function bind() {
-    document.querySelectorAll('#fm-view button').forEach((b) => { b.onclick = () => { if (T.on) stop(); stopRun(); if (b.dataset.v !== 'metro') window.CifraMetronome?.hide(); st.view = b.dataset.v; save(); render(); }; });
+    document.querySelectorAll('#fm-view button').forEach((b) => { b.onclick = () => { if (T.on) stop(); stopRun(); if (b.dataset.v !== 'metro') window.CifraMetronome?.hide(); if (b.dataset.v !== 'tuner') window.CifraPractice?.hide(); st.view = b.dataset.v; save(); render(); }; });
     bindScales();
     $('#fretmap-chips').onclick = (e) => {
       const b = e.target.closest('[data-pc]'); if (!b) return;
@@ -346,6 +348,7 @@
     T.best = st.best || {};
     window.CifraHarmony?.init(ctx, (view) => { if (T.on) stop(); st.view = view; save(); render(); document.querySelector('#fretmap-view')?.scrollIntoView?.({ block: 'start' }); });
     window.CifraMetronome?.init(ctx);
+    window.CifraPractice?.init(ctx);
     bind(); syncControls(); render();
     const keep = $('#m-keep-awake');
     if (keep) {
@@ -354,7 +357,7 @@
     }
     Wake.set(ctx.settings().keepAwake !== false);
   }
-  function activate(on) { active = on; if (!on) { stopRun(); window.CifraMetronome?.hide(); } if (!on && T.on) stop(); if (on) { syncControls(); render(); } }
+  function activate(on) { active = on; if (!on) { stopRun(); window.CifraMetronome?.hide(); window.CifraPractice?.hide(); } if (!on && T.on) stop(); if (on) { syncControls(); render(); } }
   function refresh() { if (!st) return; if (T.on) stop(); G.round = null; syncControls(); if (active) render(); }
   function show(view) { if (T.on) stop(); st.view = view; save(); render(); }
   window.CifraFretmap = { init, activate, refresh, show, wakeSupported: () => Wake.supported() };

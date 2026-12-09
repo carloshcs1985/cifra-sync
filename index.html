@@ -13,8 +13,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
-<meta name="app-version" content="22">
-<link rel="stylesheet" href="styles.css?v=22">
+<meta name="app-version" content="23">
+<link rel="stylesheet" href="styles.css?v=23">
 <title>Cifra Sync</title>
 </head>
 <body>
@@ -48,7 +48,7 @@
       <section id="tabs-view" hidden><div class="tab-source-picker" aria-label="Fonte da tablatura"><button class="pill" data-tab-source="songsterr" aria-pressed="true">Songsterr</button><button class="pill" data-tab-source="local" aria-pressed="false">Meus arquivos / exercícios</button></div><div id="songsterr-host"><p id="songsterr-fallback" class="sub" hidden>O leitor não respondeu. Use Meus arquivos ou <a href="lab/songsterr/" target="_blank" rel="noopener noreferrer">abra o teste separado</a>.</p></div><section id="tabs-local-view" hidden></section></section>
       <section id="routine-view" hidden aria-label="Rotina de estudo"></section>
       <section id="fretmap-view" hidden aria-label="Mapa do braço">
-        <div class="seg2 fm-view" id="fm-view"><button data-v="notes">Notas</button><button data-v="caged">CAGED</button><button data-v="scales">Escalas</button><button data-v="dict">Acordes</button><button data-v="field">Campo harmônico</button><button data-v="metro">Metrônomo</button></div>
+        <div class="seg2 fm-view" id="fm-view"><button data-v="notes">Notas</button><button data-v="caged">CAGED</button><button data-v="scales">Escalas</button><button data-v="dict">Acordes</button><button data-v="field">Campo harmônico</button><button data-v="metro">Metrônomo</button><button data-v="tuner">Afinador</button><button data-v="ear">Ouvido</button></div>
         <section id="mt" class="mt" aria-label="Metrônomo">
           <div class="mt-big"><span id="mt-bpm" class="mt-bpm">80</span><span class="sub">BPM · <span id="mt-tempo"></span></span></div>
           <div id="mt-dots" class="mt-dots"></div>
@@ -68,12 +68,39 @@
             </div>
           </div>
         </section>
+        <section id="fm-tuner" class="tn" aria-label="Afinador">
+          <div class="fm-row"><span>Afinação</span><select id="tn-tuning"></select></div>
+          <div id="tn-strings" class="tn-strings" aria-label="Cordas: toque para fixar uma corda"></div>
+          <div class="tn-display">
+            <div class="tn-meter" aria-hidden="true"><span class="tn-mark l">−50</span><span class="tn-mark c">0</span><span class="tn-mark r">+50</span><i id="tn-needle"></i></div>
+            <div id="tn-note" class="tn-note">–</div>
+            <div id="tn-cents" class="sub tn-cents"></div>
+            <p id="tn-msg" class="tn-msg" role="status"></p>
+          </div>
+          <div class="tn-go"><button class="btn primary" id="tn-start">Ligar o microfone</button><button class="btn" id="tn-ref">Ouvir a nota</button></div>
+          <div class="fm-panel">
+            <label class="fm-row"><span>Reconhecer a corda sozinho<br><span class="sub">desligado: afina a corda que você tocar acima</span></span><input type="checkbox" id="tn-auto"></label>
+            <label class="fm-row"><span>Lá de referência (Hz)</span><input type="number" id="tn-a4" min="430" max="450" inputmode="numeric"></label>
+          </div>
+          <p class="sub">O som do microfone é analisado só no aparelho: nada é gravado nem enviado. Toque uma corda de cada vez e deixe soar.</p>
+        </section>
+        <section id="fm-ear" class="ear" aria-label="Treino de ouvido">
+          <div id="ear-level" class="seg2 ear-levels"></div>
+          <p id="ear-hint" class="sub"></p>
+          <button class="btn primary" id="ear-play">▶ Ouvir</button>
+          <div id="ear-options" class="ear-options"></div>
+          <p id="ear-result" class="ear-result" role="status"></p>
+          <button class="btn" id="ear-next" hidden>Próxima →</button>
+          <div id="ear-score" class="fm-best"></div>
+          <p class="sub">Use fone ou caixa de som. No iPhone, o botão de silencioso pode cortar o som do app.</p>
+        </section>
         <section id="fm-dict" class="hd" aria-label="Dicionário de acordes">
           <label class="hd-search"><span class="sr-only">Buscar acorde</span><input id="hd-search" type="search" inputmode="text" autocomplete="off" autocapitalize="characters" placeholder="Buscar acorde: D/F#, Bm7, F#m7(b5)…"></label>
           <p id="hd-msg" class="sub" role="status"></p>
           <span class="eyebrow">TÔNICA</span><div id="hd-roots" class="fm-chips"></div>
           <span class="eyebrow">TIPO</span><div id="hd-types" class="hd-types"></div>
           <div id="hd-card" class="hd-card"></div>
+          <div id="hd-vars" class="hd-varbox"></div>
           <div class="hd-bar"><span id="hd-count" class="eyebrow"></span><button class="pill" id="hd-field">Ver campo harmônico</button></div>
           <div id="hd-shapes" class="hd-shapes"></div>
           <p class="sub">Os diagramas seguem o instrumento escolhido acima. Deslize para o lado para ver as outras posições.</p>
@@ -172,6 +199,7 @@
       </div>
       <span id="dur" class="time right">0:00</span>
     </div>
+    <div id="capo-row" class="row capo-row" hidden></div>
     <div id="loopbar" class="row loopbar" hidden>
       <div class="loop-pt"><button class="pill" data-loop-nudge="a:-1000">−1s</button><button class="pill" id="loop-a">Marcar A</button><button class="pill" data-loop-nudge="a:1000">+1s</button></div>
       <div class="loop-pt"><button class="pill" data-loop-nudge="b:-1000">−1s</button><button class="pill" id="loop-b">Marcar B</button><button class="pill" data-loop-nudge="b:1000">+1s</button></div>
@@ -181,7 +209,7 @@
     <div class="row tools">
       <div class="seg" title="Transpor tom">
         <button id="key-down" aria-label="Baixar meio tom">−</button>
-        <span id="key">Tom</span>
+        <span id="key" role="button" tabindex="0" title="Toque para ver sugestões de capotraste">Tom</span>
         <button id="key-up" aria-label="Subir meio tom">+</button>
       </div>
       <div class="seg" title="Tamanho da letra">
@@ -293,6 +321,8 @@
     <div class="ed-fields">
       <input type="text" id="ed-title" placeholder="Música" autocomplete="off">
       <input type="text" id="ed-artist" placeholder="Artista" autocomplete="off">
+      <input type="text" id="ed-folder" placeholder="Pasta (opcional): Repertório, Estudo…" autocomplete="off" list="ed-folders" maxlength="40">
+      <datalist id="ed-folders"></datalist>
     </div>
     <div class="ed-actions">
       <button class="pill" id="ed-paste">Colar</button>
@@ -321,6 +351,7 @@
       <button class="pill" id="lib-pl">Da playlist</button>
       <button class="pill" id="lib-import">Importar arquivos</button>
     </div>
+    <div id="lib-folders" class="lib-folders" hidden aria-label="Pastas"></div>
     <p id="lib-summary" class="sub"></p>
     <div id="lib-list" class="group scroll"></div>
   </div>
@@ -354,7 +385,7 @@
 </div>
 
 <div id="chord-modal" class="ov" hidden role="dialog" aria-modal="true" aria-labelledby="chord-title">
-  <div class="panel chord-panel"><div class="grab"></div><div class="ed-head"><strong id="chord-title"></strong><button id="chord-close" class="pill">Fechar</button></div><p class="sub">Afinação padrão E A D G B e · formas de acompanhamento</p><div id="chord-shape"></div><div class="shape-navigation"><button id="chord-prev" class="pill">← Anterior</button><span id="chord-position"></span><button id="chord-next" class="pill">Próxima →</button></div><p class="sub">1 indicador · 2 médio · 3 anelar · 4 mínimo<br>× não tocar · ○ corda solta</p></div>
+  <div class="panel chord-panel"><div class="grab"></div><div class="ed-head"><strong id="chord-title"></strong><button id="chord-close" class="pill">Fechar</button></div><p class="sub">Afinação padrão E A D G B e · formas de acompanhamento</p><div id="chord-shape"></div><button id="chord-play" class="pill chord-play">▶ Ouvir</button><div class="shape-navigation"><button id="chord-prev" class="pill">← Anterior</button><span id="chord-position"></span><button id="chord-next" class="pill">Próxima →</button></div><p class="sub">1 indicador · 2 médio · 3 anelar · 4 mínimo<br>× não tocar · ○ corda solta</p><div id="chord-vars" class="hd-varbox"></div></div>
 </div>
 <div id="ov-chord-sync" class="ov" hidden role="dialog" aria-modal="true" aria-labelledby="sync-title">
   <div class="panel full" id="sync-key">
@@ -373,27 +404,31 @@
 <input type="file" id="import-songs" accept=".tab,.txt,.cho,.chopro,.chordpro,.crd,.pro,.json,.jsonl,.gz,.zip,.lrc,text/plain" multiple hidden>
 <div id="toast" role="status" aria-live="polite"></div>
 
-<script src="core.js?v=22"></script>
-<script src="study-core.js?v=22"></script>
-<script src="playalong-core.js?v=22"></script>
-<script src="tabs-core.js?v=22"></script>
-<script src="storage.js?v=22"></script>
-<script src="catalog.js?v=22"></script>
-<script src="chart-source.js?v=22"></script>
-<script src="together.js?v=22"></script>
+<script src="core.js?v=23"></script>
+<script src="study-core.js?v=23"></script>
+<script src="playalong-core.js?v=23"></script>
+<script src="tabs-core.js?v=23"></script>
+<script src="storage.js?v=23"></script>
+<script src="catalog.js?v=23"></script>
+<script src="chart-source.js?v=23"></script>
+<script src="together.js?v=23"></script>
 <script src="vendor/fflate.min.js"></script>
-<script src="tabs.js?v=22"></script>
-<script src="songsterr.js?v=22"></script>
-<script src="fretmap-core.js?v=22"></script>
-<script src="metronome.js?v=22"></script>
-<script src="harmony-core.js?v=22"></script>
-<script src="harmony.js?v=22"></script>
-<script src="fretmap.js?v=22"></script>
-<script src="loop.js?v=22"></script>
-<script src="routine-core.js?v=22"></script>
-<script src="routine.js?v=22"></script>
-<script src="study.js?v=22"></script>
-<script src="app.js?v=22"></script>
+<script src="tabs.js?v=23"></script>
+<script src="songsterr.js?v=23"></script>
+<script src="fretmap-core.js?v=23"></script>
+<script src="metronome.js?v=23"></script>
+<script src="harmony-core.js?v=23"></script>
+<script src="ear-core.js?v=23"></script>
+<script src="tuner-core.js?v=23"></script>
+<script src="sound.js?v=23"></script>
+<script src="harmony.js?v=23"></script>
+<script src="practice.js?v=23"></script>
+<script src="fretmap.js?v=23"></script>
+<script src="loop.js?v=23"></script>
+<script src="routine-core.js?v=23"></script>
+<script src="routine.js?v=23"></script>
+<script src="study.js?v=23"></script>
+<script src="app.js?v=23"></script>
 </body>
 </html>
 

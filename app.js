@@ -6,7 +6,7 @@
   const $ = (s, root = document) => root.querySelector(s);
   const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 
-  const APP_VERSION = '22';
+  const APP_VERSION = '23';
   const STORE_KEY = 'cifrasync.v1';
   const TOKEN_KEY = 'cifrasync.token';
   const PKCE_KEY = 'cifrasync.pkce';
@@ -127,6 +127,7 @@
   const openUrl = (u) => window.open(u, '_blank', 'noopener');
   const debounce = (fn, ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
   const normTranspose = (t) => ((((t + 5) % 12) + 12) % 12) - 5; // -5..+6
+  const cleanFolder = (f) => String(f || '').replace(/\s+/g, ' ').trim().slice(0, 40);
   const touch = song => { song.updatedAt = Math.max(Date.now(), (+song.updatedAt || 0) + 1); };
 
   function est() {
@@ -738,8 +739,10 @@
 
     if (song) {
       const tp = song.transpose || 0;
-      el.key.textContent = S.keyName ? S.keyName + (tp ? ` (${sign(tp)})` : '') : tp ? sign(tp) : 'Tom';
+      const capo = song.capo | 0;
+      el.key.textContent = S.keyName ? S.keyName + (capo ? ` · capo ${capo}` : tp ? ` (${sign(tp)})` : '') : tp ? sign(tp) : 'Tom';
     } else el.key.textContent = 'Tom';
+    renderCapo(song);
     $('#key-down').disabled = $('#key-up').disabled = !song;
     $('#font-down').disabled = $('#font-up').disabled = !song && !['lyrics','together','tabs'].includes(Study.mode());
 
@@ -783,6 +786,33 @@
   }
 
   /* ---------- editor ---------- */
+  /* ---------- capotraste ---------- */
+  function renderCapo(song) {
+    const row = $('#capo-row'); if (!row) return;
+    const HC = window.CifraHarmonyCore, capo = song ? song.capo | 0 : 0;
+    if (!song || !S.keyName || !HC) { row.hidden = true; return; }
+    if (capo) {
+      const sounds = C.transposeSheet(S.keyName, capo).text;
+      row.innerHTML = `<span>Capotraste na <b>casa ${capo}</b> · desenhos de <b>${esc(S.keyName)}</b> · soa em <b>${esc(sounds)}</b></span><button class="pill" data-capo-off>Tirar capotraste</button>`;
+      row.hidden = false; return;
+    }
+    if (!S.capoOpen) { row.hidden = true; return; }
+    const o = HC.capoOptions(S.keyName, C);
+    row.innerHTML = o.options.length
+      ? `<span>Tocar em <b>${esc(S.keyName)}</b>${o.easy ? '' : ' com desenhos mais fáceis'}:</span>${o.options.map((x) => `<button class="pill" data-capo="${x.capo}">Capo ${x.capo} · ${esc(x.shape)}</button>`).join('')}<button class="pill ghost-x" data-capo-close aria-label="Fechar">×</button>`
+      : `<span>Sem sugestão de capotraste para ${esc(S.keyName)}.</span><button class="pill ghost-x" data-capo-close aria-label="Fechar">×</button>`;
+    row.hidden = false;
+  }
+  function setCapo(capo) {
+    const song = currentSong(); if (!song) return;
+    const old = song.capo | 0;
+    // a música continua soando igual: muda só o desenho dos acordes exibidos
+    song.transpose = normTranspose((song.transpose || 0) + old - capo);
+    song.capo = capo; S.capoOpen = false;
+    touch(song); song.kind = 'personal'; save();
+    renderSheet(); Study.refresh(); updateChrome();
+    toast(capo ? `Coloque o capotraste na casa ${capo}. Os acordes foram reescritos.` : 'Capotraste removido.');
+  }
   function show(sel) { $(sel).hidden = false; }
   function hide(sel) { $(sel).hidden = true; }
 
@@ -795,6 +825,8 @@
     $('#ed-title').value = song ? song.title : link ? C.baseTitle(t.title) : '';
     $('#ed-artist').value = song ? song.artist : link ? t.artist.split(',')[0].trim() : '';
     $('#ed-text').value = song ? song.sheet : opts.text || '';
+    $('#ed-folder').value = song ? song.folder || '' : S.libFolder && S.libFolder !== '__sem_pasta__' ? S.libFolder : '';
+    folderNames().then((names) => { $('#ed-folders').innerHTML = names.map((n) => `<option value="${esc(n)}"></option>`).join(''); }).catch(() => {});
     $('#ed-delete').hidden = !song;
     $('#ed-link').textContent = link ? `Vai abrir sozinha quando tocar “${t.title}”` : song && song.trackIds.length ? 'Vinculada a música(s) do Spotify' : '';
     show('#ov-editor');
@@ -805,14 +837,16 @@
     if (!text.trim()) { toast('A cifra está vazia.'); return; }
     const title = $('#ed-title').value.trim() || 'Sem título';
     const artist = $('#ed-artist').value.trim();
+    const folder = cleanFolder($('#ed-folder').value);
     let song = S.editing && S.editing.id ? store.songs[S.editing.id] : null;
     if (song) {
       const changedLines = song.sheet.split('\n').length !== text.split('\n').length;
-      Object.assign(song, { sheet: text, title, artist, key: C.normKey(artist, title), kind:'personal' });
+      Object.assign(song, { sheet: text, title, artist, folder, key: C.normKey(artist, title), kind:'personal' });
       touch(song);
       if (changedLines && song.anchors && song.anchors.length) toast('As linhas mudaram: confira as marcações de tempo.', 4000);
     } else {
       song = newSong(title, artist, text, S.editing && S.editing.linkTrackId);
+      song.folder = folder;
     }
     if (!(await save())) return;
     await pruneQueue();
@@ -1056,16 +1090,36 @@
     show('#ov-lib');await renderLib();
   }
   let libraryTicket=0;
+  /** Pastas criadas pelo usuário (só nas cifras pessoais). */
+  async function folderNames(list){
+    const rows=list||await DB.personal();
+    return [...new Set(rows.map(s=>cleanFolder(s.folder)).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt-BR'));
+  }
   async function renderLib() {
     const ticket=++libraryTicket,q=$('#lib-search').value.trim();
     await persistQueue;
-    const songs=await DB.search(q,100),count=await DB.count();
+    const personal=await DB.personal(),names=await folderNames(personal),NONE='__sem_pasta__';
+    if(S.libFolder&&S.libFolder!==NONE&&!names.includes(S.libFolder))S.libFolder='';
+    const chips=$('#lib-folders');
+    if(chips){
+      const loose=personal.some(s=>!cleanFolder(s.folder));
+      chips.hidden=!names.length;
+      chips.innerHTML=[['','Todas'],...names.map(n=>[n,n]),...(loose&&names.length?[[NONE,'Sem pasta']]:[])]
+        .map(([v,l])=>`<button class="pill${(S.libFolder||'')===v?' primary':''}" data-folder="${esc(v)}">${v&&v!==NONE?'📁 ':''}${esc(l)}</button>`).join('');
+    }
+    let songs,count;
+    if(S.libFolder){
+      const words=C.fold(q).split(/\s+/).filter(Boolean);
+      songs=personal.filter(s=>(S.libFolder===NONE?!cleanFolder(s.folder):cleanFolder(s.folder)===S.libFolder)&&words.every(w=>C.fold(s.title+' '+s.artist).includes(w)))
+        .sort((a,b)=>(a.artist||'').localeCompare(b.artist||'','pt-BR')||(a.title||'').localeCompare(b.title||'','pt-BR'));
+      count=songs.length;
+    }else{songs=await DB.search(q,100);count=await DB.count();}
     if(ticket!==libraryTicket)return;
-    $('#lib-summary').textContent=`${count.toLocaleString('pt-BR')} registros no aparelho · incluem sequências sem letra/tempos · até 100 resultados`;
+    $('#lib-summary').textContent=S.libFolder?`${count} ${count===1?'cifra':'cifras'} ${S.libFolder===NONE?'sem pasta':'na pasta '+S.libFolder} · para mover, abra a cifra no lápis e mude a pasta`:`${count.toLocaleString('pt-BR')} registros no aparelho · incluem sequências sem letra/tempos · até 100 resultados`;
     const list=$('#lib-list');
     if(!songs.length){list.innerHTML=`<div class="item sub">${q?'Nada encontrado.':'Ainda não há cifras com nome. As faixas do catálogo sem nome serão identificadas quando tocarem.'}</div>`;return;}
     list.innerHTML=songs.map(song=>{
-      const tags=[song.hasLyrics?'Letra + cifra':'Só acordes',song.chordTiming?.cues?.length?'⏱ trocas marcadas':song.anchors?.length?'⏱ trechos marcados':'sem tempos'].join(' · ');
+      const tags=[...(song.folder&&!S.libFolder?['📁 '+song.folder]:[]),song.hasLyrics?'Letra + cifra':'Só acordes',song.chordTiming?.cues?.length?'⏱ trocas marcadas':song.anchors?.length?'⏱ trechos marcados':'sem tempos'].join(' · ');
       return `<button class="item" data-id="${esc(song.id)}"><span><span class="li-t">${esc(song.title)}</span><br><span class="sub">${esc(song.artist)}</span></span><span class="sub">${tags}</span></button>`;
     }).join('');
   }
@@ -1110,6 +1164,7 @@
       anchors: Array.isArray(s.anchors) ? s.anchors.filter((a) => a && Number.isInteger(a.line) && Number.isFinite(a.t)).map((a) => ({ line: a.line, t: Math.round(a.t) })).slice(0, 500) : [],
       trackIds: Array.isArray(s.trackIds) ? s.trackIds.filter((x) => typeof x === 'string').map((x) => x.slice(0, 120)).slice(0, 20) : [],
       key: C.normKey(s.artist, s.title), createdAt: +s.createdAt || Date.now(), updatedAt: +s.updatedAt || Date.now(),
+      folder: cleanFolder(s.folder), capo: Math.max(0, Math.min(11, s.capo | 0)),
     };
   }
   async function importBackup(file) { await importFiles([file]); }
@@ -1200,6 +1255,7 @@
       const song = currentSong();
       if (!song) return;
       song.transpose = normTranspose((song.transpose || 0) + d);
+      S.capoOpen = true;
       touch(song);
       song.kind = 'personal';
       save();
@@ -1209,6 +1265,14 @@
     };
     $('#key-down').addEventListener('click', () => transpose(-1));
     $('#key-up').addEventListener('click', () => transpose(1));
+    el.key.addEventListener('click', () => { if (!currentSong()) return; S.capoOpen = !S.capoOpen; updateChrome(); });
+    el.key.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); el.key.click(); } });
+    $('#capo-row')?.addEventListener('click', (e) => {
+      const b = e.target.closest('button'); if (!b) return;
+      if (b.hasAttribute('data-capo')) setCapo(+b.dataset.capo);
+      else if (b.hasAttribute('data-capo-off')) setCapo(0);
+      else { S.capoOpen = false; updateChrome(); }
+    });
     const font = (f) => {
       store.settings.fontScale = Math.max(0.6, Math.min(2.2, +(store.settings.fontScale * f).toFixed(3)));
       save();
@@ -1303,6 +1367,7 @@
     $('#lib-close').addEventListener('click', () => hide('#ov-lib'));
     $('#lib-new').addEventListener('click', () => { hide('#ov-lib'); openEditor(null, { noLink: true }); });
     $('#lib-search').addEventListener('input', debounce(renderLib,180));
+    $('#lib-folders')?.addEventListener('click',e=>{const b=e.target.closest('[data-folder]');if(!b)return;S.libFolder=b.dataset.folder;renderLib();});
     $('#lib-list').addEventListener('click', (e) => { const b = e.target.closest('[data-id]'); if (b) pickSong(b.dataset.id); });
     $('#lib-import').addEventListener('click', () => $('#import-songs').click());
     $('#lib-pl').addEventListener('click', openPlaylists);
