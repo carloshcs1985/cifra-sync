@@ -15,7 +15,10 @@
     $('#hd-types').innerHTML = H.TYPES.map((x) => `<button class="hd-type${x.id === st.type ? ' on' : ''}" data-type="${x.id}">${x.label}</button>`).join('');
     const notes = H.notes(st.root, st.type);
     $('#hd-card').innerHTML = `<div><span class="sub">${esc(t.name)}${st.bass != null && st.bass !== st.root ? ' com baixo em ' + name(st.bass) : ''}</span><h2>${esc(H.pretty(chord))}</h2>
-      <div class="hd-notes">${notes.map((n) => `<span><b>${name(n.pc)}</b><small>${n.role}</small></span>`).join('')}</div></div>`;
+      <div class="hd-notes">${notes.map((n) => `<span><b>${name(n.pc)}</b><small>${n.role}</small></span>`).join('')}</div></div>
+      <button class="pill hd-play" data-play="voicing" aria-label="Ouvir ${esc(H.pretty(chord))}">▶ Ouvir</button>`;
+    renderVariations();
+    lastEntry = null;
     const list = $('#hd-shapes'); list.innerHTML = '<p class="sub">Carregando diagramas…</p>';
     try { await ctx.shapes?.(); } catch (e) { list.innerHTML = `<p class="sub">${esc(e.message)}</p>`; return; }
     const entry = ctx.entry?.(chord);
@@ -25,7 +28,32 @@
       return;
     }
     $('#hd-count').textContent = `${entry.positions.length} ${entry.positions.length === 1 ? 'posição' : 'posições'}`;
-    list.innerHTML = entry.positions.map((p, i) => `<figure class="hd-shape"><div class="hd-svg">${ctx.svg(chord, i)}</div><figcaption>${i + 1}ª · casa ${p.baseFret}</figcaption></figure>`).join('');
+    lastEntry = entry;
+    list.innerHTML = entry.positions.map((p, i) => `<figure class="hd-shape"><div class="hd-svg">${ctx.svg(chord, i)}</div><figcaption>${i + 1}ª · casa ${p.baseFret} <button class="hd-mini" data-play="${i}" aria-label="Ouvir a ${i + 1}ª posição">▶</button></figcaption></figure>`).join('');
+  }
+  /* ---------------- Variações e som ---------------- */
+  let lastEntry = null;
+  const OPEN = [40, 45, 50, 55, 59, 64];
+  /** Tom da música aberta (para marcar as variações que cabem no tom). */
+  function songKey() {
+    const song = ctx.song?.(); if (!song) return null;
+    const C = window.CifraCore, k = C.transposeSheet(song.sheet, song.transpose || 0).key;
+    const pc = H.keyPcOf(song.tonic ? C.transposeSheet(song.tonic, song.transpose || 0).text : k, C);
+    return pc == null ? null : { pc, name: k };
+  }
+  function renderVariations() {
+    const host = $('#hd-vars'); if (!host) return;
+    const key = songKey(), vars = H.variations(st.root, st.type, key ? key.pc : null);
+    if (!vars.length) { host.innerHTML = ''; return; }
+    host.innerHTML = `<span class="eyebrow">VARIAÇÕES · TROQUE ${esc(H.pretty(H.chordText(st.root, st.type, st.bass)))} POR</span>
+      ${key ? `<p class="sub">✓ marca as que ficam dentro do tom da música aberta (${esc(H.pretty(key.name || ''))}).</p>` : ''}
+      <div class="hd-vars">${vars.map((v) => `<button class="hd-var" data-root="${v.root}" data-type="${v.type}" data-bass="${v.bass == null ? '' : v.bass}">
+        <b>${esc(H.pretty(v.text))}${v.inKey ? ' <i class="hd-in">✓</i>' : ''}</b><small>${esc(v.feel)}</small></button>`).join('')}</div>`;
+  }
+  function play(kind) {
+    const S = window.CifraSound; if (!S) return;
+    if (kind === 'voicing' || !lastEntry) return S.chord(H.voicing(st.root, st.type, st.bass));
+    const p = lastEntry.positions[+kind]; if (p) S.chord(H.shapeMidi(p, OPEN));
   }
   function searchChord(text) {
     const p = H.parse(text, window.CifraCore);
@@ -72,6 +100,13 @@
     $('#hd-search').addEventListener('change', (e) => searchChord(e.target.value));
     $('#hd-roots').onclick = (e) => { const b = e.target.closest('[data-root]'); if (!b) return; st.root = +b.dataset.root; st.bass = null; $('#hd-search').value = ''; save(); renderDict(); };
     $('#hd-types').onclick = (e) => { const b = e.target.closest('[data-type]'); if (!b) return; st.type = b.dataset.type; st.bass = null; $('#hd-search').value = ''; save(); renderDict(); };
+    $('#fm-dict').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-play]'); if (b) { play(b.dataset.play); return; }
+      const v = e.target.closest('.hd-var'); if (!v) return;
+      st.root = +v.dataset.root; st.type = v.dataset.type; st.bass = v.dataset.bass === '' ? null : +v.dataset.bass;
+      $('#hd-search').value = ''; save(); renderDict(); play('voicing');
+      $('#hd-card')?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
+    });
     $('#hd-field').onclick = () => { st.key = st.type === 'm' || st.type === 'm7' ? (st.root + 3) % 12 : st.root; save(); onView?.('field'); };
     $('#hw-wheel').onclick = (e) => {
       const seg = e.target.closest('.hw-seg'); if (!seg) return;

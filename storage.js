@@ -41,6 +41,7 @@
       chordTimingHistory: (Array.isArray(s.chordTimingHistory)?s.chordTimingHistory:[]).slice(0,20).map(x=>root.CifraPlayCore?.normalizeTiming(x)).filter(Boolean),
       key: named ? String(s.key || '') : '', sortKey: named ? fold(artist) + '|' + fold(title) : '\uffff' + s.id,
       words: named ? [...new Set(search.split(/\s+/).filter(Boolean))] : [],
+      folder: String(s.folder || '').replace(/\s+/g, ' ').trim().slice(0, 40), capo: Math.max(0, Math.min(11, Number(s.capo) | 0)),
       kind: s.kind === 'catalog' ? 'catalog' : 'personal',
       hasLyrics: s.kind !== 'catalog' && !!root.CifraCore && s.sheet.split('\n').some(l => root.CifraCore.classifyLine(l) === 'lyric'),
       createdAt: +s.createdAt || Date.now(), updatedAt: +s.updatedAt || Date.now() };

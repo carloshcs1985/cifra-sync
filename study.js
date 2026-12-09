@@ -92,6 +92,23 @@
     $('#chord-shape').innerHTML = shapeSvg(selectedChord, selectedPosition);
     $('#chord-position').textContent = entry ? `Posição ${selectedPosition+1} de ${entry.positions.length}` : 'Não encontrado';
     $('#chord-prev').disabled = $('#chord-next').disabled = !entry || entry.positions.length < 2;
+    drawChordVariations();
+  }
+  /** Variações do acorde aberto (troque por…), marcando as que ficam no tom da música. */
+  function drawChordVariations() {
+    const host = $('#chord-vars'), HC = window.CifraHarmonyCore; if (!host || !HC) return;
+    const p = HC.parse(selectedChord, C);
+    if (!p || !p.type) { host.innerHTML = ''; return; }
+    const song = ctx.song?.(), key = song ? HC.keyPcOf(C.transposeSheet(song.tonic || song.sheet, song.transpose || 0)[song.tonic ? 'text' : 'key'], C) : null;
+    const vars = HC.variations(p.root, p.type.id, key);
+    host.innerHTML = vars.length ? '<span class="eyebrow">VARIAÇÕES</span><div class="hd-vars">' + vars.map(v => `<button class="hd-var" data-chord="${esc(v.text)}"><b>${esc(HC.pretty(v.text))}${v.inKey ? ' <i class="hd-in">✓</i>' : ''}</b><small>${esc(v.feel)}</small></button>`).join('') + '</div>' + (key != null ? '<p class="sub">✓ cabe no tom da música.</p>' : '') : '';
+  }
+  function playSelectedChord() {
+    const S = window.CifraSound, HC = window.CifraHarmonyCore; if (!S || !HC) return;
+    const entry = chordEntry(selectedChord), pos = entry && entry.positions[selectedPosition % entry.positions.length];
+    const midi = pos ? HC.shapeMidi(pos, [40, 45, 50, 55, 59, 64]) : [];
+    if (midi.length) return S.chord(midi);
+    const p = HC.parse(selectedChord, C); if (p && p.type) S.chord(HC.voicing(p.root, p.type.id, p.bass));
   }
   function setMode(next) {
     mode = next;
@@ -231,6 +248,8 @@
     $('#m-diagrams').onchange=e=>{ctx.settings().diagrams=e.target.checked;ctx.save();renderChordbar();};
     $('#sheet').addEventListener('click',e=>{const b=e.target.closest('[data-chord]');if(b&&!ctx.recording()){e.preventDefault();e.stopImmediatePropagation();openChord(b.dataset.chord);}},true);
     $('#chord-close').onclick=()=>{$('#chord-modal').hidden=true;};
+    $('#chord-play').onclick=playSelectedChord;
+    $('#chord-vars').onclick=e=>{const b=e.target.closest('[data-chord]');if(!b)return;selectedChord=b.dataset.chord;selectedPosition=0;drawChord();playSelectedChord();};
     for(const delta of [-1,1]) $(delta<0?'#chord-prev':'#chord-next').onclick=()=>{const e=chordEntry(selectedChord);if(e){selectedPosition=(selectedPosition+delta+e.positions.length)%e.positions.length;drawChord();}};
     $('#m-auto-lyrics').checked=ctx.settings().autoLyrics!==false;
     $('#m-auto-lyrics').onchange=e=>{ctx.settings().autoLyrics=e.target.checked;ctx.save();loadLyrics(ctx.track(),ctx.song());};

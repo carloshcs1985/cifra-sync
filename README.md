@@ -1,4 +1,13 @@
-# Cifra Sync · Estudo 22
+# Cifra Sync · Estudo 23
+
+## Novidades da versão 23
+
+- **Afinador** (Braço → Afinador): usa o microfone do aparelho e mostra a nota, o desvio em cents e se a corda está baixa ou alta. Reconhece a corda sozinho ou afina a corda escolhida. Afinações padrão, meio tom abaixo e Drop D (guitarra e violão) e D G B D / D G B E (cavaquinho), com Lá de referência ajustável e botão “Ouvir a nota”. O som é analisado só no aparelho: nada é gravado nem enviado.
+- **Treino de ouvido** (Braço → Ouvido): quatro níveis — igual ou diferente, maior ou menor, maior/menor/7 e acordes com sétima (7, 7M, m7) —, com placar, sequência e recorde por nível.
+- **Variações**: no dicionário de acordes e no pop-up que abre ao tocar num acorde da cifra, a lista de acordes que podem substituir o escolhido, com a sensação de cada um (ex.: G → Gadd9, G7M, Em, G/B; G7 → G9, C♯7, A♭º7). ✓ marca as que ficam no tom da música aberta. Tocar numa variação mostra o diagrama e toca o som.
+- **Ouvir o acorde**: botão ▶ no dicionário, em cada posição e no pop-up do acorde (som de violão sintetizado no próprio aparelho).
+- **Capotraste**: toque no nome do tom (ou mude o tom com −/+) para ver sugestões como “Capo 3 · G” para tocar em B♭. Ao escolher, os acordes são reescritos nos desenhos fáceis, a barra mostra “G · capo 3” e a música continua soando no mesmo tom. “Tirar capotraste” desfaz.
+- **Pastas**: no editor (lápis) há o campo Pasta; na Biblioteca aparecem as pastas e “Sem pasta” para filtrar. Pasta e capotraste entram no backup.
 
 ## Novidades da versão 22
 
@@ -144,7 +153,7 @@ Mantenha o mesmo endereço, Client ID e Redirect URI já configurados. Atualize 
 
 Não apague os dados do site no iPhone: a atualização migra as cifras existentes. O login do Spotify continua apenas no aparelho; não há token nem segredo no repositório.
 
-Abra a versão atualizada e confira **Menu → Cifra Sync · versão 18**. Se ainda aparecer a versão anterior, feche as abas e o app instalado e abra novamente. As versões dos arquivos e do service worker foram atualizadas.
+Abra a versão atualizada e confira **Menu → Cifra Sync · versão 23**. Se ainda aparecer a versão anterior, feche as abas e o app instalado e abra novamente. As versões dos arquivos e do service worker foram atualizadas.
 
 ## Preparar o estudo
 
@@ -194,5 +203,5 @@ A interface, os diagramas e as cifras importadas funcionam offline após a insta
 
 Sem etapa de compilação. Sirva a pasta por HTTPS ou, para testar, `python -m http.server 8000 --bind 127.0.0.1`. Cadastre o Redirect URI local no Spotify se precisar testar autenticação. Não coloque um client secret neste app público.
 
-Arquivos novos: `storage.js`, `study-core.js`, `playalong-core.js`, `chart-source.js`, `together.js`, `study.js`, `catalog.js`, `import-worker.js`, `assets/`, `catalog/` e `vendor/`. Veja `THIRD_PARTY_NOTICES.md` para as fontes e licenças e `VALIDACAO.md` para o escopo dos testes.
+Arquivos novos: `storage.js`, `study-core.js`, `playalong-core.js`, `chart-source.js`, `together.js`, `study.js`, `catalog.js`, `import-worker.js`, `assets/`, `catalog/` e `vendor/`. Versão 23: `tuner-core.js`, `ear-core.js`, `sound.js` e `practice.js`; testes em `tests/practice.test.cjs`. Veja `THIRD_PARTY_NOTICES.md` para as fontes e licenças e `VALIDACAO.md` para o escopo dos testes.
 
