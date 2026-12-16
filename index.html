@@ -13,8 +13,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
-<meta name="app-version" content="24">
-<link rel="stylesheet" href="styles.css?v=24">
+<meta name="app-version" content="25">
+<link rel="stylesheet" href="styles.css?v=25">
 <title>Cifra Sync</title>
 </head>
 <body>
@@ -45,7 +45,7 @@
       <section id="lyrics-view" hidden></section>
       <section id="chords-view" hidden></section>
       <section id="together-view"></section>
-      <section id="tabs-view" hidden><div class="tab-source-picker" aria-label="Fonte da tablatura"><button class="pill" data-tab-source="songsterr" aria-pressed="true">Songsterr</button><button class="pill" data-tab-source="local" aria-pressed="false">Meus arquivos / exercícios</button></div><div id="songsterr-host"><p id="songsterr-fallback" class="sub" hidden>O leitor não respondeu. Use Meus arquivos ou <a href="lab/songsterr/" target="_blank" rel="noopener noreferrer">abra o teste separado</a>.</p></div><section id="tabs-local-view" hidden></section></section>
+      <section id="tabs-view" hidden><div class="tab-source-picker" aria-label="Fonte da tablatura"><button class="pill" data-tab-source="local" aria-pressed="true">Meus arquivos / exercícios</button><button class="pill" data-tab-source="songsterr" aria-pressed="false">Songsterr (não oficial)</button></div><div id="songsterr-host" hidden><p class="songsterr-note">Leitor não oficial: o Songsterr pode bloquear as buscas do app (“Quick check… unusual traffic”). Se acontecer, abra a música no site oficial. <button class="pill" id="songsterr-open">Abrir no Songsterr ↗</button></p><p id="songsterr-fallback" class="sub" hidden>O leitor não respondeu. Use Meus arquivos ou <a href="lab/songsterr/" target="_blank" rel="noopener noreferrer">abra o teste separado</a>.</p></div><section id="tabs-local-view" hidden></section></section>
       <section id="routine-view" hidden aria-label="Rotina de estudo"></section>
       <section id="fretmap-view" hidden aria-label="Mapa do braço">
         <div class="seg2 fm-view" id="fm-view"><button data-v="notes">Notas</button><button data-v="caged">CAGED</button><button data-v="scales">Escalas</button><button data-v="dict">Acordes</button><button data-v="field">Campo harmônico</button><button data-v="metro">Metrônomo</button><button data-v="tuner">Afinador</button><button data-v="ear">Ouvido</button></div>
@@ -404,31 +404,31 @@
 <input type="file" id="import-songs" accept=".tab,.txt,.cho,.chopro,.chordpro,.crd,.pro,.json,.jsonl,.gz,.zip,.lrc,text/plain" multiple hidden>
 <div id="toast" role="status" aria-live="polite"></div>
 
-<script src="core.js?v=24"></script>
-<script src="study-core.js?v=24"></script>
-<script src="playalong-core.js?v=24"></script>
-<script src="tabs-core.js?v=24"></script>
-<script src="storage.js?v=24"></script>
-<script src="catalog.js?v=24"></script>
-<script src="chart-source.js?v=24"></script>
-<script src="together.js?v=24"></script>
+<script src="core.js?v=25"></script>
+<script src="study-core.js?v=25"></script>
+<script src="playalong-core.js?v=25"></script>
+<script src="tabs-core.js?v=25"></script>
+<script src="storage.js?v=25"></script>
+<script src="catalog.js?v=25"></script>
+<script src="chart-source.js?v=25"></script>
+<script src="together.js?v=25"></script>
 <script src="vendor/fflate.min.js"></script>
-<script src="tabs.js?v=24"></script>
-<script src="songsterr.js?v=24"></script>
-<script src="fretmap-core.js?v=24"></script>
-<script src="metronome.js?v=24"></script>
-<script src="harmony-core.js?v=24"></script>
-<script src="ear-core.js?v=24"></script>
-<script src="tuner-core.js?v=24"></script>
-<script src="sound.js?v=24"></script>
-<script src="harmony.js?v=24"></script>
-<script src="practice.js?v=24"></script>
-<script src="fretmap.js?v=24"></script>
-<script src="loop.js?v=24"></script>
-<script src="routine-core.js?v=24"></script>
-<script src="routine.js?v=24"></script>
-<script src="study.js?v=24"></script>
-<script src="app.js?v=24"></script>
+<script src="tabs.js?v=25"></script>
+<script src="songsterr.js?v=25"></script>
+<script src="fretmap-core.js?v=25"></script>
+<script src="metronome.js?v=25"></script>
+<script src="harmony-core.js?v=25"></script>
+<script src="ear-core.js?v=25"></script>
+<script src="tuner-core.js?v=25"></script>
+<script src="sound.js?v=25"></script>
+<script src="harmony.js?v=25"></script>
+<script src="practice.js?v=25"></script>
+<script src="fretmap.js?v=25"></script>
+<script src="loop.js?v=25"></script>
+<script src="routine-core.js?v=25"></script>
+<script src="routine.js?v=25"></script>
+<script src="study.js?v=25"></script>
+<script src="app.js?v=25"></script>
 </body>
 </html>
 

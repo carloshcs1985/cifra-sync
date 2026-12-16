@@ -554,3 +554,8 @@ body[data-study="fretmap"] #chordbar, body[data-study="fretmap"] #lyric-strip{di
 #key[role="button"]{cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px;}
 .lib-folders{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;-webkit-overflow-scrolling:touch;} .lib-folders .pill{flex:none;}
 #ed-folder{grid-column:1 / -1;}
+
+/* v25: aviso do leitor Songsterr */
+.songsterr-note{margin:0 0 8px;padding:8px 10px;border-radius:10px;background:var(--surface2);color:var(--muted);font-size:13px;display:flex;flex-wrap:wrap;align-items:center;gap:8px;}
+.songsterr-note .pill{flex:none;}
+.tab-source-picker{flex-wrap:wrap;}
