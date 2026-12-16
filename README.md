@@ -1,4 +1,9 @@
-# Cifra Sync · Estudo 24
+# Cifra Sync · Estudo 25
+
+## Mudança da versão 25
+
+- **Tablaturas abre em Meus arquivos / exercícios.** O Songsterr passou a bloquear as buscas feitas pelo app (“Quick check… unusual traffic”). O leitor continua disponível no botão **Songsterr (não oficial)**, e o app lembra a última escolha.
+- **Abrir no Songsterr ↗**: abre a busca da música no site oficial, no navegador. O app não lê essa página.
 
 ## Correção da versão 24
 
