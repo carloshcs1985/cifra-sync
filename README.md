@@ -1,4 +1,10 @@
-# Cifra Sync · Estudo 26
+# Cifra Sync · Estudo 27
+
+## Novidades da versão 27
+
+- **Nova aba Exercícios** (entre Braço e Hoje): lista por nível (1 a 3) e tipo, na ordem de estudo; botões “Continuar” e “Próximo não feito”; progresso “X de Y feitos”.
+- Ao abrir um exercício: dica de como estudar, metrônomo próprio (BPM ±5, lembrado por exercício), tablatura, **Marcar como feito** e Anterior/Próximo.
+- A aba **Tablaturas** passa a mostrar só os seus arquivos (botão “Meus arquivos”); os exercícios saíram de lá.
 
 ## Novidades da versão 26
 

@@ -559,3 +559,21 @@ body[data-study="fretmap"] #chordbar, body[data-study="fretmap"] #lyric-strip{di
 .songsterr-note{margin:0 0 8px;padding:8px 10px;border-radius:10px;background:var(--surface2);color:var(--muted);font-size:13px;display:flex;flex-wrap:wrap;align-items:center;gap:8px;}
 .songsterr-note .pill{flex:none;}
 .tab-source-picker{flex-wrap:wrap;}
+
+/* v27: aba Exercícios */
+.study-tabs, .study-tabs:not(#x){grid-template-columns:repeat(6,minmax(0,1fr));}
+.study-tabs button{font-size:clamp(10.5px,3vw,14px);}
+#exercises-view{padding:12px calc(env(safe-area-inset-right) + 12px) 120px calc(env(safe-area-inset-left) + 12px);max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:10px;}
+.ex-progress{height:6px;border-radius:3px;background:var(--surface2);overflow:hidden;margin-top:6px;} .ex-progress i{display:block;height:100%;background:var(--ok);width:0;}
+.ex-quick{display:flex;flex-direction:column;gap:6px;} .ex-quick .btn{text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.ex-filter{display:flex;gap:6px;flex-wrap:wrap;} .ex-filter.scroll{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:2px;} .ex-filter .pill{flex:none;}
+.ex-list{display:flex;flex-direction:column;gap:6px;}
+.ex-item{display:flex;align-items:center;gap:10px;text-align:left;padding:10px 12px;border-radius:12px;background:var(--surface);border:1px solid var(--line);}
+.ex-item b{display:block;font-size:15px;} .ex-item small{color:var(--muted);font-size:12px;} .ex-text{min-width:0;}
+.ex-check{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:13px;font-weight:800;}
+.ex-item.done .ex-check{background:var(--ok);border-color:var(--ok);color:#fff;} .ex-item.done b{color:var(--muted);}
+.ex-metro{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 12px;border-radius:14px;background:var(--surface);border:1px solid var(--line);position:sticky;top:0;z-index:2;}
+.ex-bpm{display:flex;flex-direction:column;align-items:center;min-width:52px;} .ex-bpm b{font:800 26px/1 -apple-system,sans-serif;font-variant-numeric:tabular-nums;color:var(--accent);} .ex-bpm small{font-size:10px;color:var(--muted);}
+.ex-play{flex:1;min-width:130px;} .ex-dots{display:flex;gap:6px;width:100%;justify-content:center;} .ex-dots i{width:10px;height:10px;border-radius:50%;background:var(--surface2);} .ex-dots i.on{background:var(--accent);} .ex-dots i[data-b="0"].on{background:var(--ok);}
+.ex-nav{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:4px;} .ex-nav .ex-done{flex:1;}
+.study-tabs button{font-size:clamp(10px,2.75vw,14px);letter-spacing:-.03em;}
