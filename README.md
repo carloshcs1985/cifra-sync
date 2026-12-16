@@ -1,4 +1,8 @@
-# Cifra Sync · Estudo 23
+# Cifra Sync · Estudo 24
+
+## Correção da versão 24
+
+- **Tablaturas → Buscar**: quando a fonte (Songsterr via Jina Reader) devolve uma página em vez dos dados, o app tenta de novo em outro formato e, se ainda não vier, mostra o que aconteceu no lugar de “JSON Parse error”.
 
 ## Novidades da versão 23
 
