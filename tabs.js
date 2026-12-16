@@ -10,7 +10,7 @@ const SEED=2;
 /* Exercícios originais: cada versão nova só acrescenta os que faltam, sem mexer nos que já estão no aparelho (marcações preservadas). */
 async function seed(){if(!seedPromise)seedPromise=(async()=>{if(await DB.meta('tab-seed:'+SEED))return;const r=await fetch('assets/tab-exercises.json?v='+SEED);if(!r.ok)throw new Error('Exercícios indisponíveis.');const have=new Set((await DB.tabsList()).map(t=>t.id));await DB.tabsPut((await r.json()).tabs.filter(t=>!have.has(t.id)));await DB.meta('tab-seed:'+SEED,true);await DB.meta('tab-seed:1',true);})().catch(e=>{seedPromise=null;throw e;});return seedPromise;}
 async function refresh(){if(!ctx)return;const n=++ticket,k=key(),song=ctx.song(),inst=instrument();try{
- await seed();let rows=await DB.tabsList(inst);if(n!==ticket)return;
+ await seed();let rows=(await DB.tabsList(inst)).filter(t=>t.origin!=='exercise');if(n!==ticket)return;
  if(song&&T.extract(song.sheet).some(b=>T.compatible(b,inst))){const id='chart-tab:'+T.signature(song.id+'|'+inst),old=rows.find(t=>t.id===id);
   if((!old||old.body!==song.sheet)&&!(await DB.meta('tab-ignore:'+id))){await DB.tabsCapture({...old,id,instrument:inst,title:song.title,artist:song.artist,body:song.sheet,trackIds:song.trackIds,source:song.source||'Sua cifra',versionMatch:song.versionMatch,sourceUrl:song.sourceUrl||'',sourceSongId:song.id,sheetSignature:T.signature(song.sheet),timings:[],timingSignature:'',updatedAt:Date.now()});rows=await DB.tabsList(inst);}
  }
@@ -35,7 +35,7 @@ function render(){active=-1;const view=$('#tabs-local-view'),entry=current(),t=t
  html+='<p id="tab-timing" class="sub">'+(linked?'Rolagem estimada por trecho · notas sem tempos individuais':'Leitura livre · sem faixa vinculada')+'</p><label class="tab-follow"><input id="tab-follow" type="checkbox"'+(linked&&follow?' checked':'')+(linked?'':' disabled')+'> Acompanhar a faixa em reprodução</label>';
  html+=blocks.map((b,i)=>'<section class="tab-block" data-tab-block="'+b.index+'"><div class="tab-block-heading"><strong>'+esc(b.section)+' · '+(i+1)+'</strong>'+(linked?'<button class="pill" data-tab-mark="'+b.index+'">Marcar início agora</button>':'')+'</div><pre tabindex="0" aria-label="Tablatura de '+b.strings+' cordas; trecho '+(i+1)+'">'+esc(b.text)+'</pre></section>').join('');
  if(entry.origin!=='exercise')html+='<button class="pill" data-tab-action="remove">Remover esta tablatura</button>';html+='</div>';
- }else html+='<p class="tab-empty">Escolha um dos exercícios originais para começar: eles estão separados por nível (1 a 3) e tipo. O banco de 430 mil cifras não é um banco de tablaturas.</p>';
+ }else html+='<p class="tab-empty">Aqui ficam as suas tablaturas: importe TXT, TAB, JSON ou ZIP. Os exercícios agora têm aba própria: <b>Exercícios</b>, no topo. O banco de 430 mil cifras não é um banco de tablaturas.</p>';
  view.innerHTML=html;$('#tab-select').onchange=e=>{selected=e.target.value;follow=true;render();$('#scroller').scrollTop=0;ctx.resetScroll();};
  $('#tab-search').oninput=e=>{const pos=e.target.selectionStart;query=e.target.value;render();$('#tab-search').focus();$('#tab-search').setSelectionRange(pos,pos);};if($('#tab-follow'))$('#tab-follow').onchange=e=>{follow=e.target.checked;};
 }
@@ -59,6 +59,6 @@ function init(context){ctx=context;$('#study-instrument').value=instrument();$('
  $('#import-tabs').onchange=async e=>{const files=[...e.target.files];e.target.value='';try{await importFiles(files);}catch(error){message=error.message;render();ctx.notify(message);}};
 }
 function clear(){++ticket;controller?.abort();contextKey='';selected='';message='';active=-1;}
-window.CifraTabs={init,refresh,frame,clear,instrument,importFiles};
+window.CifraTabs={init,refresh,frame,clear,instrument,importFiles,seed};
 })();
 

@@ -121,6 +121,7 @@
     $('#tabs-view').hidden = mode !== 'tabs';
     $('#fretmap-view').hidden = mode !== 'fretmap'; window.CifraFretmap?.activate(mode==='fretmap');
     $('#routine-view').hidden = mode !== 'routine'; window.CifraRoutine?.activate(mode==='routine');
+    $('#exercises-view').hidden = mode !== 'exercises'; window.CifraExercises?.activate(mode==='exercises');
     window.CifraSongsterr?.activate(mode==='tabs');if(mode==='tabs')window.CifraTabs.refresh();
     $('#scroller').scrollTop = 0; ctx.resetScroll();
     if (mode === 'chords') diagrams();
@@ -236,9 +237,10 @@
   function init(context) {
     ctx=context;
     window.CifraSongsterr?.init({...ctx,lyricInfo:()=>({lyrics,status,id:currentId})});
-    window.CifraTabs.init({...ctx,mode:()=>mode==='tabs'&&window.CifraSongsterr?.source()==='songsterr'?'songsterr':mode,instrumentChanged:()=>{window.CifraFretmap?.refresh();window.CifraSongsterr?.refresh();renderChordbar();if(mode==='chords')diagrams();if(!$('#chord-modal').hidden){selectedPosition=0;drawChord();}window.CifraTogether.render(lyrics,status);}});
+    window.CifraTabs.init({...ctx,mode:()=>mode==='tabs'&&window.CifraSongsterr?.source()==='songsterr'?'songsterr':mode,instrumentChanged:()=>{window.CifraFretmap?.refresh();window.CifraExercises?.refresh();window.CifraSongsterr?.refresh();renderChordbar();if(mode==='chords')diagrams();if(!$('#chord-modal').hidden){selectedPosition=0;drawChord();}window.CifraTogether.render(lyrics,status);}});
     window.CifraTogether.init({...ctx,shapes:shapeData,svg:shapeSvg,openChord});
     window.CifraFretmap?.init({...ctx,shapes:shapeData,svg:shapeSvg,entry:chordEntry});
+    window.CifraExercises?.init(ctx);
     window.CifraRoutine?.init({...ctx,openTool:(tool)=>{setMode('fretmap');window.CifraFretmap?.show(tool==='metro'?'metro':'caged');}});
     window.CifraLoop?.init(ctx);
     document.querySelectorAll('[data-study-mode]').forEach(b => b.onclick=()=>{setMode(b.dataset.studyMode);$('#ov-menu').hidden=true;});
