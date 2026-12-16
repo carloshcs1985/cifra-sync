@@ -1,4 +1,4 @@
-# Cifra Sync · Estudo 25
+# Cifra Sync · Estudo 26
 
 Atualização 23: novas telas **Braço → Afinador** e **Braço → Ouvido**, variações e som dos acordes, sugestões de capotraste (toque no nome do tom) e pastas na Biblioteca. Detalhes no README.
 

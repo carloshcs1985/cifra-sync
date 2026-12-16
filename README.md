@@ -1,4 +1,12 @@
-# Cifra Sync · Estudo 25
+# Cifra Sync · Estudo 26
+
+## Novidades da versão 26
+
+- **233 exercícios originais novos** em Tablaturas → Meus arquivos / exercícios (242 no total): guitarra 114, violão 81, cavaquinho 47.
+- Separados por **nível (1 a 3)** e tipo: cromático, pentatônica (5 desenhos em vários tons), pentatônica maior, blues, escala maior, sequências, ligados, troca de cordas, notas naturais, arpejos, dedilhados (p-i-m-a, baixo alternado…), power chords e bends/slides/vibrato. No cavaquinho: escalas na posição e arpejos de pagode.
+- A lista agrupa por nível e tipo, e a busca entende palavras soltas: “nível 1 pentatônica”, “dedilhado”, “n2 ligados”.
+- Quem já usava o app recebe só os exercícios novos; marcações feitas nos antigos são preservadas.
+- Os exercícios são gerados por regra em `tools/gerar-exercicios.cjs` (reaproveita as escalas da aba Braço) e conferidos em `tests/exercises.test.cjs`: todos são lidos pelo app e as escalas só usam notas da própria escala.
 
 ## Mudança da versão 25
 
