@@ -1,5 +1,5 @@
 /* Cifra Sync — funciona offline (a interface; o Spotify precisa de internet). */
-const VERSION = '29';
+const VERSION = '30';
 const CACHE = 'cifrasync-v' + VERSION;
 const ASSETS = ['./bon-jovi.html', './bon-jovi-lessons.js?v=3', './bon-jovi-player.js?v=3', './', './index.html', './styles.css?v=' + VERSION, './core.js?v=' + VERSION, './app.js?v=' + VERSION,
   './storage.js?v=' + VERSION, './study-core.js?v=' + VERSION, './playalong-core.js?v=' + VERSION, './together.js?v=' + VERSION, './study.js?v=' + VERSION, './fretmap-core.js?v=' + VERSION, './fretmap.js?v=' + VERSION, './harmony-core.js?v=' + VERSION, './ear-core.js?v=' + VERSION, './tuner-core.js?v=' + VERSION, './sound.js?v=' + VERSION, './practice.js?v=' + VERSION, './harmony.js?v=' + VERSION, './metronome.js?v=' + VERSION, './loop.js?v=' + VERSION, './routine-core.js?v=' + VERSION, './routine.js?v=' + VERSION, './exercises.js?v=' + VERSION,
