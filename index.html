@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <meta name="app-version" content="30">
-<link rel="stylesheet" href="styles.css?v=30">
+<link rel="stylesheet" href="styles.css?v=31">
 <title>Cifra Sync</title>
 </head>
 <body>
@@ -35,7 +35,7 @@
 
   <div class="bj-entry"><a href="bon-jovi.html">🎸 <strong>Curso Bon Jovi</strong><span>Aprender cada música por completo →</span></a></div>
   <section id="study-bar" aria-label="Área de estudo">
-    <div class="study-tabs"><button data-study-mode="together" aria-pressed="true">Juntos</button><button data-study-mode="sheet" aria-pressed="false">Cifras</button><button data-study-mode="tabs" aria-pressed="false">Tablaturas</button><button data-study-mode="fretmap" aria-pressed="false">Braço</button><button data-study-mode="exercises" aria-pressed="false">Exercícios</button><button data-study-mode="routine" aria-pressed="false">Hoje</button></div>
+    <div class="study-tabs"><button data-study-mode="together" aria-pressed="true">Juntos</button><button data-study-mode="sheet" aria-pressed="false">Cifras</button><button data-study-mode="tabs" aria-pressed="false">Tablaturas</button><button data-study-mode="fretmap" aria-pressed="false">Braço</button><button data-study-mode="exercises" aria-pressed="false">Exercícios</button><button data-study-mode="plan" aria-pressed="false">30 dias</button><button data-study-mode="routine" aria-pressed="false">Hoje</button></div>
     <label class="instrument-picker" for="study-instrument">Instrumento <select id="study-instrument"><option value="guitarra">Guitarra · 6 cordas</option><option value="violao">Violão · 6 cordas</option><option value="cavaquinho">Cavaquinho · 4 cordas</option></select></label>
     <div id="lyric-strip" hidden><strong id="lyric-current"></strong><span id="lyric-next"></span></div>
   </section>
@@ -49,6 +49,7 @@
       <section id="tabs-view" hidden><div class="tab-source-picker" aria-label="Fonte da tablatura"><button class="pill" data-tab-source="local" aria-pressed="true">Meus arquivos</button><button class="pill" data-tab-source="songsterr" aria-pressed="false">Songsterr (não oficial)</button></div><div id="songsterr-host" hidden><p class="songsterr-note">Leitor não oficial: o Songsterr pode bloquear as buscas do app (“Quick check… unusual traffic”). Se acontecer, abra a música no site oficial. <button class="pill" id="songsterr-open">Abrir no Songsterr ↗</button></p><p id="songsterr-fallback" class="sub" hidden>O leitor não respondeu. Use Meus arquivos ou <a href="lab/songsterr/" target="_blank" rel="noopener noreferrer">abra o teste separado</a>.</p></div><section id="tabs-local-view" hidden></section></section>
       <section id="exercises-view" hidden aria-label="Exercícios"></section>
       <section id="routine-view" hidden aria-label="Rotina de estudo"></section>
+      <section id="plan-view" hidden aria-label="Plano de 30 dias"></section>
       <section id="fretmap-view" hidden aria-label="Mapa do braço">
         <div class="seg2 fm-view" id="fm-view"><button data-v="notes">Notas</button><button data-v="caged">CAGED</button><button data-v="scales">Escalas</button><button data-v="dict">Acordes</button><button data-v="field">Campo harmônico</button><button data-v="metro">Metrônomo</button><button data-v="tuner">Afinador</button><button data-v="ear">Ouvido</button></div>
         <section id="mt" class="mt" aria-label="Metrônomo">
@@ -406,32 +407,34 @@
 <input type="file" id="import-songs" accept=".tab,.txt,.cho,.chopro,.chordpro,.crd,.pro,.json,.jsonl,.gz,.zip,.lrc,text/plain" multiple hidden>
 <div id="toast" role="status" aria-live="polite"></div>
 
-<script src="core.js?v=30"></script>
-<script src="study-core.js?v=30"></script>
-<script src="playalong-core.js?v=30"></script>
-<script src="tabs-core.js?v=30"></script>
-<script src="storage.js?v=30"></script>
-<script src="catalog.js?v=30"></script>
-<script src="chart-source.js?v=30"></script>
-<script src="together.js?v=30"></script>
+<script src="core.js?v=31"></script>
+<script src="study-core.js?v=31"></script>
+<script src="playalong-core.js?v=31"></script>
+<script src="tabs-core.js?v=31"></script>
+<script src="storage.js?v=31"></script>
+<script src="catalog.js?v=31"></script>
+<script src="chart-source.js?v=31"></script>
+<script src="together.js?v=31"></script>
 <script src="vendor/fflate.min.js"></script>
-<script src="tabs.js?v=30"></script>
-<script src="songsterr.js?v=30"></script>
-<script src="fretmap-core.js?v=30"></script>
-<script src="metronome.js?v=30"></script>
-<script src="harmony-core.js?v=30"></script>
-<script src="ear-core.js?v=30"></script>
-<script src="tuner-core.js?v=30"></script>
-<script src="sound.js?v=30"></script>
-<script src="harmony.js?v=30"></script>
-<script src="practice.js?v=30"></script>
-<script src="fretmap.js?v=30"></script>
-<script src="loop.js?v=30"></script>
-<script src="routine-core.js?v=30"></script>
-<script src="routine.js?v=30"></script>
-<script src="exercises.js?v=30"></script>
-<script src="study.js?v=30"></script>
-<script src="app.js?v=30"></script>
+<script src="tabs.js?v=31"></script>
+<script src="songsterr.js?v=31"></script>
+<script src="fretmap-core.js?v=31"></script>
+<script src="metronome.js?v=31"></script>
+<script src="harmony-core.js?v=31"></script>
+<script src="ear-core.js?v=31"></script>
+<script src="tuner-core.js?v=31"></script>
+<script src="sound.js?v=31"></script>
+<script src="harmony.js?v=31"></script>
+<script src="practice.js?v=31"></script>
+<script src="fretmap.js?v=31"></script>
+<script src="loop.js?v=31"></script>
+<script src="routine-core.js?v=31"></script>
+<script src="routine.js?v=31"></script>
+<script src="plan-core.js?v=31"></script>
+<script src="plan.js?v=31"></script>
+<script src="exercises.js?v=31"></script>
+<script src="study.js?v=31"></script>
+<script src="app.js?v=31"></script>
 </body>
 </html>
 
