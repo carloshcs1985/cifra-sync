@@ -121,6 +121,7 @@
     $('#tabs-view').hidden = mode !== 'tabs';
     $('#fretmap-view').hidden = mode !== 'fretmap'; window.CifraFretmap?.activate(mode==='fretmap');
     $('#routine-view').hidden = mode !== 'routine'; window.CifraRoutine?.activate(mode==='routine');
+    $('#plan-view').hidden = mode !== 'plan'; window.CifraPlan?.activate(mode==='plan');
     $('#exercises-view').hidden = mode !== 'exercises'; window.CifraExercises?.activate(mode==='exercises');
     window.CifraSongsterr?.activate(mode==='tabs');if(mode==='tabs')window.CifraTabs.refresh();
     $('#scroller').scrollTop = 0; ctx.resetScroll();
@@ -242,6 +243,7 @@
     window.CifraFretmap?.init({...ctx,shapes:shapeData,svg:shapeSvg,entry:chordEntry});
     window.CifraExercises?.init(ctx);
     window.CifraRoutine?.init({...ctx,openTool:(tool)=>{setMode('fretmap');window.CifraFretmap?.show(tool==='metro'?'metro':'caged');}});
+    window.CifraPlan?.init({...ctx,chords,go:(tool)=>{if(tool==='metro'){setMode('fretmap');window.CifraFretmap?.show('metro');}else setMode(tool==='chords'?'chords':'together');}});
     window.CifraLoop?.init(ctx);
     document.querySelectorAll('[data-study-mode]').forEach(b => b.onclick=()=>{setMode(b.dataset.studyMode);$('#ov-menu').hidden=true;});
     $('#chords-view').onclick=e=>{const b=e.target.closest('[data-chord]');if(b)openChord(b.dataset.chord);};

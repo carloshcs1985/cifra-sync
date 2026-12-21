@@ -580,3 +580,18 @@ body[data-study="fretmap"] #chordbar, body[data-study="fretmap"] #lyric-strip{di
 
 /* Entrada para o curso Bon Jovi */
 .bj-entry{padding:8px 12px 0;max-width:1000px;margin:0 auto}.bj-entry a{display:flex;align-items:center;flex-wrap:wrap;gap:8px;background:var(--surface2);border:1px solid var(--border, #555);border-radius:12px;padding:10px 13px;text-decoration:none;color:var(--text);font-size:14px}.bj-entry a span{margin-left:auto;font-size:12px;color:var(--muted)}.bj-entry a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* Plano de 30 dias */
+.pl-song{margin:4px 0 12px;display:flex;flex-direction:column;gap:2px}.pl-song b{font-size:18px}
+.pl-bar{height:8px;background:var(--line);border-radius:99px;margin:12px 0 16px;overflow:hidden}.pl-bar i{display:block;height:100%;background:var(--accent);border-radius:99px}
+.pl-week{margin:0 0 14px;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:var(--surface)}
+.pl-wh{display:flex;flex-direction:column;gap:2px;margin-bottom:8px}.pl-wh b{font-size:14px}
+.pl-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.pl-day{aspect-ratio:1;border-radius:10px;border:1.5px solid var(--line);background:transparent;color:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;font:inherit;padding:0;cursor:pointer}
+.pl-day b{font-size:16px}.pl-day small{font-size:10px;min-height:12px;opacity:.85}
+.w1{--wk:#3b82f6}.w2{--wk:#f59e0b}.w3{--wk:#10b981}.w4{--wk:#ef4444}
+.pl-week{border-left:5px solid var(--wk)}
+.pl-day.part{background:color-mix(in srgb,var(--wk) 22%,transparent)}
+.pl-day.done{background:var(--wk);border-color:var(--wk);color:#fff}
+.pl-day.today{box-shadow:0 0 0 2px var(--text,#000)}
+.pl-day.open{outline:3px solid var(--wk);outline-offset:1px}
+.pl-detail h3{margin:6px 0 8px}.pl-nav{display:flex;justify-content:space-between;margin-top:10px}
