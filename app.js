@@ -6,7 +6,7 @@
   const $ = (s, root = document) => root.querySelector(s);
   const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 
-  const APP_VERSION = '30';
+  const APP_VERSION = '32';
   const STORE_KEY = 'cifrasync.v1';
   const TOKEN_KEY = 'cifrasync.token';
   const PKCE_KEY = 'cifrasync.pkce';
@@ -653,7 +653,7 @@
 
     if (store.settings.scrollMode === 'fixed') {
       setResume(false);
-      if (S.fixedRunning && !holding && S.els.length) {
+      if (S.fixedRunning && !holding && S.els.length && Study.mode() === 'sheet') {
         S.scrollF = Math.min(S.scrollF + store.settings.speed * dt, maxScroll);
         sc.scrollTop = S.scrollF;
       }
@@ -753,7 +753,10 @@
     el.recBar.hidden = !S.recording;
     document.body.classList.toggle('recording', S.recording);
 
-    el.fixedPill.hidden = !(mode === 'fixed' && song);
+    // o controle de velocidade só faz sentido na leitura da cifra; nas outras abas ele cobria botões
+    const onSheet = Study.mode() === 'sheet';
+    if (!onSheet && S.fixedRunning) S.fixedRunning = false;
+    el.fixedPill.hidden = !(mode === 'fixed' && song && onSheet);
     el.fixedPill.classList.toggle('running', S.fixedRunning);
     el.fixedSpeed.textContent = store.settings.speed;
 
